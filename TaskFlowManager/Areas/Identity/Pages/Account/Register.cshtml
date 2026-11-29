@@ -1,0 +1,78 @@
+@page
+@model RegisterModel
+@{
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    ViewData["Title"] = "Create account";
+    bool isOwner = Model.Role == "owner";
+}
+
+<h1 class="auth-title">Create your account</h1>
+<p class="auth-sub">
+    @(isOwner ? "Set up your business and get an invite code for your team."
+              : "Ask your manager or owner for your business invite code.")
+</p>
+
+<div class="role-tabs">
+    <a asp-page="./Register" asp-route-role="owner" asp-route-returnUrl="@Model.ReturnUrl"
+       class="role-tab @(isOwner ? "active" : "")">I own a business</a>
+    <a asp-page="./Register" asp-route-role="employee" asp-route-returnUrl="@Model.ReturnUrl"
+       class="role-tab @(!isOwner ? "active" : "")">I'm joining a team</a>
+</div>
+
+<form asp-route-returnUrl="@Model.ReturnUrl" method="post">
+    <input type="hidden" asp-for="Role" />
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-2" role="alert"></div>
+
+    <div class="form-floating mb-3">
+        <input asp-for="Input.FullName" class="form-control" placeholder="Full name" />
+        <label asp-for="Input.FullName"></label>
+        <span asp-validation-for="Input.FullName" class="text-danger"></span>
+    </div>
+
+    @if (isOwner)
+    {
+        <div class="form-floating mb-3">
+            <input asp-for="Input.BusinessName" class="form-control" placeholder="Business name" />
+            <label asp-for="Input.BusinessName"></label>
+            <span asp-validation-for="Input.BusinessName" class="text-danger"></span>
+        </div>
+    }
+    else
+    {
+        <div class="form-floating mb-3">
+            <input asp-for="Input.InviteCode" class="form-control" placeholder="Invite code" style="text-transform:uppercase" />
+            <label asp-for="Input.InviteCode"></label>
+            <span asp-validation-for="Input.InviteCode" class="text-danger"></span>
+        </div>
+    }
+
+    <div class="form-floating mb-3">
+        <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="name@example.com" />
+        <label asp-for="Input.Email">Email</label>
+        <span asp-validation-for="Input.Email" class="text-danger"></span>
+    </div>
+
+    <div class="form-floating mb-3">
+        <input asp-for="Input.Password" class="form-control" autocomplete="new-password" placeholder="Password" />
+        <label asp-for="Input.Password">Password</label>
+        <span asp-validation-for="Input.Password" class="text-danger"></span>
+    </div>
+
+    <div class="form-floating mb-4">
+        <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" placeholder="Confirm password" />
+        <label asp-for="Input.ConfirmPassword"></label>
+        <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn-auth">
+        @(isOwner ? "Create my business" : "Join my team")
+    </button>
+</form>
+
+<div class="auth-footer">
+    Already have an account? <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Log in</a>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

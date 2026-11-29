@@ -1,0 +1,40 @@
+@page
+@model LoginModel
+@{
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    ViewData["Title"] = "Log in";
+}
+
+<h1 class="auth-title">Welcome back</h1>
+<p class="auth-sub">Log in to see your tasks and schedule.</p>
+
+<form id="account" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-2" role="alert"></div>
+
+    <div class="form-floating mb-3">
+        <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="name@example.com" />
+        <label asp-for="Input.Email">Email</label>
+        <span asp-validation-for="Input.Email" class="text-danger"></span>
+    </div>
+
+    <div class="form-floating mb-3">
+        <input asp-for="Input.Password" class="form-control" autocomplete="current-password" placeholder="Password" />
+        <label asp-for="Input.Password">Password</label>
+        <span asp-validation-for="Input.Password" class="text-danger"></span>
+    </div>
+
+    <div class="form-check mb-4">
+        <input asp-for="Input.RememberMe" class="form-check-input" />
+        <label asp-for="Input.RememberMe" class="form-check-label">Keep me logged in</label>
+    </div>
+
+    <button id="login-submit" type="submit" class="btn-auth">Log in</button>
+</form>
+
+<div class="auth-footer">
+    New here? <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Create an account</a>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
