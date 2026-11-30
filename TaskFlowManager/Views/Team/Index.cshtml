@@ -1,0 +1,94 @@
+﻿@using TaskFlowManager.ViewModels
+@model TeamIndexViewModel
+@{
+    ViewData["Title"] = "Team";
+    bool isOwner = User.IsInRole("Owner");
+}
+
+<h1 class="page-title">Your team</h1>
+<p class="page-sub">@Model.BusinessName</p>
+
+@if (TempData["Message"] is string msg)
+{
+    <div class="alert alert-success" role="alert">@msg</div>
+}
+
+<div class="app-card">
+    <h5 class="mb-3">Invite code</h5>
+    <p class="text-muted">Share this code with new employees. They enter it on the "I'm joining a team" tab when they register.</p>
+    <div class="invite-box">
+        <span class="invite-code" id="inviteCode">@Model.InviteCode</span>
+        <button type="button" class="btn btn-soft btn-sm" onclick="copyCode(this)">Copy</button>
+
+        @if (isOwner)
+        {
+            <form asp-action="RegenerateCode" method="post" class="ms-auto"
+                  onsubmit="return confirm('Generate a new code? The old code will stop working.');">
+                <button type="submit" class="btn btn-outline-secondary btn-sm">New code</button>
+            </form>
+        }
+    </div>
+</div>
+
+<div class="app-card">
+    <h5 class="mb-3">Members (@Model.Members.Count)</h5>
+    <div class="table-responsive">
+        <table class="table team-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    @if (isOwner)
+                    {
+                        <th class="text-end">Actions</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model.Members)
+                {
+                    var initial = string.IsNullOrEmpty(m.FullName) ? "?" : m.FullName.Substring(0, 1).ToUpper();
+                    <tr>
+                        <td><span class="avatar">@initial</span>@m.FullName</td>
+                        <td>@m.Email</td>
+                        <td><span class="role-badge role-@m.Role.ToLower()">@m.Role</span></td>
+                        @if (isOwner)
+                        {
+                            <td class="text-end">
+                                @if (m.Role == "Employee")
+                                {
+                                    <form asp-action="ChangeRole" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@m.Id" />
+                                        <input type="hidden" name="newRole" value="Manager" />
+                                        <button type="submit" class="btn btn-brand btn-sm">Make Manager</button>
+                                    </form>
+                                }
+                                else if (m.Role == "Manager")
+                                {
+                                    <form asp-action="ChangeRole" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@m.Id" />
+                                        <input type="hidden" name="newRole" value="Employee" />
+                                        <button type="submit" class="btn btn-soft btn-sm">Make Employee</button>
+                                    </form>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function copyCode(btn) {
+            const code = document.getElementById('inviteCode').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                btn.innerText = 'Copied!';
+                setTimeout(() => btn.innerText = 'Copy', 1500);
+            });
+        }
+    </script>
+}

@@ -1,0 +1,123 @@
+﻿:root {
+    --g1: #96DD99;
+    --g2: #A5E1A6;
+    --g3: #B3E5B3;
+    --g4: #C2E9BF;
+    --g5: #D7F5D3;
+    --ink: #1E3A26;
+    --brand: #2F7D43;
+    --brand-dark: #256336;
+    --muted: #5B7360;
+}
+
+body {
+    background: #F6FBF5;
+    color: var(--ink);
+}
+
+.page-title {
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.page-sub {
+    color: var(--muted);
+    margin-bottom: 24px;
+}
+
+.app-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 8px 24px rgba(47, 125, 67, 0.10);
+    margin-bottom: 24px;
+}
+
+.invite-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: var(--g5);
+    border: 2px dashed var(--g1);
+    border-radius: 12px;
+    padding: 14px 18px;
+}
+
+.invite-code {
+    font-family: Consolas, monospace;
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.btn-brand {
+    background: var(--brand);
+    color: #fff;
+    border: 0;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+    .btn-brand:hover {
+        background: var(--brand-dark);
+        color: #fff;
+    }
+
+.btn-soft {
+    background: var(--g4);
+    color: var(--ink);
+    border: 0;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+    .btn-soft:hover {
+        background: var(--g2);
+        color: var(--ink);
+    }
+
+.team-table th {
+    color: var(--muted);
+    font-weight: 600;
+    border-bottom: 2px solid var(--g4);
+}
+
+.team-table td {
+    vertical-align: middle;
+}
+
+.role-badge {
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.role-owner {
+    background: var(--brand);
+    color: #fff;
+}
+
+.role-manager {
+    background: var(--g1);
+    color: var(--ink);
+}
+
+.role-employee {
+    background: var(--g5);
+    color: var(--ink);
+    border: 1px solid var(--g3);
+}
+
+.avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--g3);
+    color: var(--ink);
+    display: inline-grid;
+    place-items: center;
+    font-weight: 700;
+    margin-right: 10px;
+}
