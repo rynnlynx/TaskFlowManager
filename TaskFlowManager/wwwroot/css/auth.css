@@ -1,0 +1,135 @@
+﻿:root {
+    --g1: #96DD99;
+    --g2: #A5E1A6;
+    --g3: #B3E5B3;
+    --g4: #C2E9BF;
+    --g5: #D7F5D3;
+    --ink: #1E3A26; /* dark green for text */
+    --brand: #2F7D43; /* dark green for buttons */
+    --brand-dark: #256336;
+    --muted: #5B7360;
+}
+
+.auth-body {
+    min-height: 100vh;
+    margin: 0;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(135deg, var(--g5) 0%, var(--g3) 55%, var(--g1) 100%);
+}
+
+.auth-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    background: #fff;
+    border-radius: 20px;
+    padding: 36px 32px;
+    box-shadow: 0 20px 50px rgba(47, 125, 67, 0.18);
+}
+
+.auth-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+    font-weight: 700;
+    font-size: 1.25rem;
+}
+
+.auth-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--g1);
+    display: grid;
+    place-items: center;
+}
+
+.auth-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.auth-sub {
+    color: var(--muted);
+    margin-bottom: 24px;
+}
+
+.role-tabs {
+    display: flex;
+    gap: 6px;
+    background: var(--g5);
+    padding: 5px;
+    border-radius: 12px;
+    margin-bottom: 22px;
+}
+
+.role-tab {
+    flex: 1;
+    text-align: center;
+    padding: 9px 6px;
+    border-radius: 9px;
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+    .role-tab:hover {
+        background: var(--g4);
+        color: var(--ink);
+    }
+
+    .role-tab.active {
+        background: var(--g1);
+    }
+
+.auth-card .form-control {
+    border-radius: 12px;
+    border: 1.5px solid var(--g3);
+}
+
+    .auth-card .form-control:focus {
+        border-color: var(--brand);
+        box-shadow: 0 0 0 0.2rem rgba(150, 221, 153, 0.45);
+    }
+
+.btn-auth {
+    background: var(--brand);
+    color: #fff;
+    border: 0;
+    border-radius: 12px;
+    padding: 12px;
+    font-weight: 600;
+    width: 100%;
+}
+
+    .btn-auth:hover {
+        background: var(--brand-dark);
+        color: #fff;
+    }
+
+.auth-footer {
+    text-align: center;
+    margin-top: 20px;
+    color: var(--muted);
+}
+
+    .auth-footer a {
+        color: var(--brand);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+        .auth-footer a:hover {
+            text-decoration: underline;
+        }

@@ -1,9 +1,14 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 using TaskFlowManager.Models;
 
+
+
 namespace TaskFlowManager.Controllers
 {
+    [Authorize]
+    
     public class HomeController : Controller
     {
         public IActionResult Index()
