@@ -27,7 +27,7 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
-                        @if (User.IsInRole("Owner") || User.IsInRole("Manager"))
+                        @if (User.IsInRole("Owner") || User.IsInRole("CoOwner") || User.IsInRole("Manager") || User.IsInRole("Supervisor"))
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Team" asp-action="Index">Team</a>

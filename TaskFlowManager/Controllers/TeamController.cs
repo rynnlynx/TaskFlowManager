@@ -9,7 +9,7 @@ using TaskFlowManager.ViewModels;
 
 namespace TaskFlowManager.Controllers;
 
-[Authorize(Roles = "Owner,Manager")]
+[Authorize(Roles = AppRoles.TeamAccess)]
 public class TeamController : Controller
 {
     private readonly UserManager<ApplicationUser> _userManager;
@@ -21,6 +21,13 @@ public class TeamController : Controller
         _db = db;
     }
 
+    // A person's highest role (in case they somehow hold more than one)
+    private async Task<string> GetTopRoleAsync(ApplicationUser user)
+    {
+        var roles = await _userManager.GetRolesAsync(user);
+        return roles.OrderByDescending(AppRoles.Rank).FirstOrDefault() ?? AppRoles.Employee;
+    }
+
     public async Task<IActionResult> Index()
     {
         var me = await _userManager.GetUserAsync(User);
@@ -29,7 +36,9 @@ public class TeamController : Controller
         var business = await _db.Businesses.FindAsync(me.BusinessId);
         if (business == null) return NotFound();
 
-        // Only members of MY business
+        int myRank = AppRoles.Rank(await GetTopRoleAsync(me));
+        bool canManage = myRank >= AppRoles.Rank(AppRoles.CoOwner);
+
         var users = await _userManager.Users
             .Where(u => u.BusinessId == me.BusinessId)
             .OrderBy(u => u.FullName)
@@ -38,13 +47,23 @@ public class TeamController : Controller
         var members = new List<TeamMemberViewModel>();
         foreach (var u in users)
         {
-            var roles = await _userManager.GetRolesAsync(u);
+            var role = await GetTopRoleAsync(u);
+            int rank = AppRoles.Rank(role);
+
+            // Only people below me can be changed, and only to roles below me
+            var assignable = new List<string>();
+            if (canManage && rank < myRank)
+                assignable = AppRoles.All.Where(r => AppRoles.Rank(r) < myRank).ToList();
+
             members.Add(new TeamMemberViewModel
             {
                 Id = u.Id,
                 FullName = u.FullName,
                 Email = u.Email ?? "",
-                Role = roles.FirstOrDefault() ?? "Employee"
+                Role = role,
+                RoleDisplay = AppRoles.Display(role),
+                PromoteOptions = assignable.Where(r => AppRoles.Rank(r) > rank).ToList(),
+                DemoteOptions = assignable.Where(r => AppRoles.Rank(r) < rank).ToList()
             });
         }
 
@@ -52,35 +71,42 @@ public class TeamController : Controller
         {
             BusinessName = business.Name,
             InviteCode = business.InviteCode,
+            CanManageRoles = canManage,
             Members = members
         });
     }
 
-    // Owner only: switch a person between Employee and Manager
     [HttpPost, ValidateAntiForgeryToken]
-    [Authorize(Roles = "Owner")]
+    [Authorize(Roles = AppRoles.RoleAdmins)]
     public async Task<IActionResult> ChangeRole(string id, string newRole)
     {
-        if (newRole != "Manager" && newRole != "Employee") return BadRequest();
+        // The Owner role can never be assigned
+        if (!AppRoles.All.Contains(newRole) || newRole == AppRoles.Owner) return BadRequest();
 
         var me = await _userManager.GetUserAsync(User);
         var target = await _userManager.FindByIdAsync(id);
 
-        // Block cross-business edits and changes to the Owner
+        // Same business only
         if (me == null || target == null || target.BusinessId != me.BusinessId) return NotFound();
-        if (await _userManager.IsInRoleAsync(target, "Owner")) return BadRequest();
 
-        await _userManager.RemoveFromRolesAsync(target, new[] { "Manager", "Employee" });
+        int myRank = AppRoles.Rank(await GetTopRoleAsync(me));
+        int targetRank = AppRoles.Rank(await GetTopRoleAsync(target));
+
+        // Must outrank the target AND the new role
+        if (targetRank >= myRank || AppRoles.Rank(newRole) >= myRank) return Forbid();
+
+        // Remove only the roles they actually have, then add the new one
+        var current = await _userManager.GetRolesAsync(target);
+        await _userManager.RemoveFromRolesAsync(target, current);
         await _userManager.AddToRoleAsync(target, newRole);
-        await _userManager.UpdateSecurityStampAsync(target); // forces their login cookie to refresh
+        await _userManager.UpdateSecurityStampAsync(target);
 
-        TempData["Message"] = $"{target.FullName} is now a {newRole}.";
+        TempData["Message"] = $"{target.FullName} is now a {AppRoles.Display(newRole)}.";
         return RedirectToAction(nameof(Index));
     }
 
-    // Owner only: replace the invite code (e.g., if it was shared by mistake)
     [HttpPost, ValidateAntiForgeryToken]
-    [Authorize(Roles = "Owner")]
+    [Authorize(Roles = AppRoles.RoleAdmins)]
     public async Task<IActionResult> RegenerateCode()
     {
         var me = await _userManager.GetUserAsync(User);

@@ -2,7 +2,6 @@
 @model TeamIndexViewModel
 @{
     ViewData["Title"] = "Team";
-    bool isOwner = User.IsInRole("Owner");
 }
 
 <h1 class="page-title">Your team</h1>
@@ -20,7 +19,7 @@
         <span class="invite-code" id="inviteCode">@Model.InviteCode</span>
         <button type="button" class="btn btn-soft btn-sm" onclick="copyCode(this)">Copy</button>
 
-        @if (isOwner)
+        @if (Model.CanManageRoles)
         {
             <form asp-action="RegenerateCode" method="post" class="ms-auto"
                   onsubmit="return confirm('Generate a new code? The old code will stop working.');">
@@ -39,7 +38,7 @@
                     <th>Name</th>
                     <th>Email</th>
                     <th>Role</th>
-                    @if (isOwner)
+                    @if (Model.CanManageRoles)
                     {
                         <th class="text-end">Actions</th>
                     }
@@ -52,25 +51,52 @@
                     <tr>
                         <td><span class="avatar">@initial</span>@m.FullName</td>
                         <td>@m.Email</td>
-                        <td><span class="role-badge role-@m.Role.ToLower()">@m.Role</span></td>
-                        @if (isOwner)
+                        <td><span class="role-badge role-@m.Role.ToLower()">@m.RoleDisplay</span></td>
+                        @if (Model.CanManageRoles)
                         {
                             <td class="text-end">
-                                @if (m.Role == "Employee")
+                                @if (m.PromoteOptions.Any() || m.DemoteOptions.Any())
                                 {
-                                    <form asp-action="ChangeRole" method="post" class="d-inline">
-                                        <input type="hidden" name="id" value="@m.Id" />
-                                        <input type="hidden" name="newRole" value="Manager" />
-                                        <button type="submit" class="btn btn-brand btn-sm">Make Manager</button>
-                                    </form>
-                                }
-                                else if (m.Role == "Manager")
-                                {
-                                    <form asp-action="ChangeRole" method="post" class="d-inline">
-                                        <input type="hidden" name="id" value="@m.Id" />
-                                        <input type="hidden" name="newRole" value="Employee" />
-                                        <button type="submit" class="btn btn-soft btn-sm">Make Employee</button>
-                                    </form>
+                                    <div class="dropdown d-inline">
+                                        <button class="btn btn-brand btn-sm dropdown-toggle" type="button"
+                                                data-bs-toggle="dropdown" aria-expanded="false">
+                                            @(m.PromoteOptions.Any() ? "Promote" : "Change role")
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            @if (m.PromoteOptions.Any())
+                                            {
+                                                <li><h6 class="dropdown-header">Promote to</h6></li>
+                                                @foreach (var r in m.PromoteOptions)
+                                                {
+                                                    <li>
+                                                        <form asp-action="ChangeRole" method="post">
+                                                            <input type="hidden" name="id" value="@m.Id" />
+                                                            <input type="hidden" name="newRole" value="@r" />
+                                                            <button type="submit" class="dropdown-item">@TaskFlowManager.Models.AppRoles.Display(r)</button>
+                                                        </form>
+                                                    </li>
+                                                }
+                                            }
+                                            @if (m.PromoteOptions.Any() && m.DemoteOptions.Any())
+                                            {
+                                                <li><hr class="dropdown-divider" /></li>
+                                            }
+                                            @if (m.DemoteOptions.Any())
+                                            {
+                                                <li><h6 class="dropdown-header">Demote to</h6></li>
+                                                @foreach (var r in m.DemoteOptions)
+                                                {
+                                                    <li>
+                                                        <form asp-action="ChangeRole" method="post">
+                                                            <input type="hidden" name="id" value="@m.Id" />
+                                                            <input type="hidden" name="newRole" value="@r" />
+                                                            <button type="submit" class="dropdown-item">@TaskFlowManager.Models.AppRoles.Display(r)</button>
+                                                        </form>
+                                                    </li>
+                                                }
+                                            }
+                                        </ul>
+                                    </div>
                                 }
                             </td>
                         }
