@@ -25,4 +25,7 @@ public static class AppRoles
     };
 
     public static string Display(string role) => role == CoOwner ? "Co-Owner" : role;
+
+    // Owner and Co-Owner don't clock in. Manager, Supervisor, and Employee do.
+    public static bool CanClock(string role) => Rank(role) <= Rank(Manager);
 }

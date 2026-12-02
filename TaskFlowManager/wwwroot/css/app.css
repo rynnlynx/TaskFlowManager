@@ -131,3 +131,130 @@ body {
     font-weight: 700;
     margin-right: 10px;
 }
+
+
+/* ---------- Clock card ---------- */
+.row > [class*="col-"] > .app-card {
+    margin-bottom: 0;
+}
+
+.clock-time {
+    font-size: 2.4rem;
+    font-weight: 700;
+    line-height: 1.1;
+    margin-top: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.clock-date {
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.clock-face {
+    border-radius: 12px;
+    padding: 2px 8px;
+    margin: 0 -8px;
+}
+
+    .clock-face.clickable {
+        cursor: pointer;
+    }
+
+        .clock-face.clickable:hover {
+            background: var(--g5);
+        }
+
+.status-pill {
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    display: inline-block;
+}
+
+.st-working {
+    background: var(--g1);
+    color: var(--ink);
+}
+
+.st-break, .st-lunch {
+    background: #FCE9B8;
+    color: #6B4E0A;
+}
+
+.st-team-meeting, .st-training {
+    background: #CFE3F7;
+    color: #1B4B7A;
+}
+
+.st-other {
+    background: var(--g4);
+    color: var(--ink);
+}
+
+.st-offline {
+    background: #E8ECE8;
+    color: var(--muted);
+}
+
+.status-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.status-option {
+    border: 2px solid var(--g3);
+    background: var(--g5);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 14px 8px;
+    font-weight: 600;
+}
+
+    .status-option:hover {
+        background: var(--g4);
+    }
+
+    .status-option.active {
+        background: var(--g1);
+        border-color: var(--brand);
+    }
+
+.who-list {
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.who-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--g5);
+}
+
+    .who-row:last-child {
+        border-bottom: 0;
+    }
+
+/* ---------- Timesheet ---------- */
+.date-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+    .date-bar input[type="date"] {
+        width: 160px;
+    }
+
+.edited-tag {
+    font-size: 0.75rem;
+    color: var(--muted);
+}

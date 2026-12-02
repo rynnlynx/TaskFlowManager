@@ -1,0 +1,42 @@
+﻿@using TaskFlowManager.ViewModels
+@model EditTimeEntryViewModel
+@{
+    ViewData["Title"] = "Edit time entry";
+}
+
+<h1 class="page-title">Edit time entry</h1>
+<p class="page-sub">@Model.PersonName</p>
+
+<div class="app-card" style="max-width:520px;">
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="Date" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+        <div class="mb-3">
+            <label asp-for="Status" class="form-label fw-semibold"></label>
+            <select asp-for="Status" class="form-select" asp-items="@(new SelectList(Model.Statuses))"></select>
+            <span asp-validation-for="Status" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="StartLocal" class="form-label fw-semibold"></label>
+            <input asp-for="StartLocal" type="datetime-local" class="form-control" />
+            <span asp-validation-for="StartLocal" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="EndLocal" class="form-label fw-semibold"></label>
+            <input asp-for="EndLocal" type="datetime-local" class="form-control" />
+            <span asp-validation-for="EndLocal" class="text-danger"></span>
+            <div class="form-text">Leave blank only if the person is still on the clock today.</div>
+        </div>
+
+        <p class="text-muted small">All times are in Manila time (PHT).</p>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-brand">Save changes</button>
+            <a class="btn btn-soft" asp-action="Index" asp-route-date="@Model.Date">Cancel</a>
+        </div>
+    </form>
+</div>
