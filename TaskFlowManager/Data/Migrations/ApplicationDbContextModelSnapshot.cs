@@ -330,6 +330,48 @@ namespace TaskFlowManager.Data.Migrations
                     b.ToTable("Tasks");
                 });
 
+            modelBuilder.Entity("TaskFlowManager.Models.TimeEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BusinessId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("EditedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EditedById")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime?>("EndTimeUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("StartTimeUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BusinessId");
+
+                    b.HasIndex("EditedById");
+
+                    b.HasIndex("UserId", "EndTimeUtc");
+
+                    b.ToTable("TimeEntries");
+                });
+
             modelBuilder.Entity("ApplicationUser", b =>
                 {
                     b.HasOne("TaskFlowManager.Models.Business", "Business")
@@ -424,6 +466,32 @@ namespace TaskFlowManager.Data.Migrations
                     b.Navigation("Business");
 
                     b.Navigation("CreatedBy");
+                });
+
+            modelBuilder.Entity("TaskFlowManager.Models.TimeEntry", b =>
+                {
+                    b.HasOne("TaskFlowManager.Models.Business", "Business")
+                        .WithMany()
+                        .HasForeignKey("BusinessId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("ApplicationUser", "EditedBy")
+                        .WithMany()
+                        .HasForeignKey("EditedById")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Business");
+
+                    b.Navigation("EditedBy");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("TaskFlowManager.Models.Business", b =>

@@ -1,0 +1,122 @@
+﻿@using TaskFlowManager.ViewModels
+@model TimesheetIndexViewModel
+@{
+    ViewData["Title"] = "Timesheet";
+}
+
+<h1 class="page-title">Timesheet</h1>
+<p class="page-sub">See who's on the clock and review time entries.</p>
+
+@if (TempData["Message"] is string msg)
+{
+    <div class="alert alert-success" role="alert">@msg</div>
+}
+
+<div class="app-card">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="mb-0">Right now</h5>
+        <span class="text-muted small">@Model.OnlineCount of @Model.Live.Count on the clock</span>
+    </div>
+
+    @if (!Model.Live.Any())
+    {
+        <p class="text-muted mb-0">No one can clock in yet. Share your invite code to add your team.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table team-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Since</th>
+                        <th>Worked on @Model.DateValue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model.Live)
+                    {
+                        <tr>
+                            <td>@p.Name</td>
+                            <td><span class="role-badge role-@p.Role.ToLower()">@p.RoleDisplay</span></td>
+                            <td><span class="status-pill st-@p.Status.ToLower().Replace(" ", "-")">@p.Status</span></td>
+                            <td>@(p.Since == "" ? "-" : p.Since)</td>
+                            <td>@p.WorkedText</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="app-card">
+    <h5 class="mb-3">Time entries</h5>
+
+    <div class="date-bar">
+        <a class="btn btn-soft btn-sm" asp-action="Index" asp-route-date="@Model.PrevDate">&larr; Previous</a>
+        <form method="get" asp-action="Index" class="d-inline">
+            <input type="date" name="date" value="@Model.DateValue" max="@Model.TodayValue"
+                   class="form-control form-control-sm" onchange="this.form.submit()" />
+        </form>
+        @if (!Model.IsToday)
+        {
+            <a class="btn btn-soft btn-sm" asp-action="Index" asp-route-date="@Model.NextDate">Next &rarr;</a>
+        }
+        <a class="btn btn-outline-secondary btn-sm" asp-action="Index">Today</a>
+        <span class="fw-semibold ms-2">@Model.DateLabel</span>
+    </div>
+
+    @if (!Model.Entries.Any())
+    {
+        <p class="text-muted mb-0">No time entries on this day.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table team-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Status</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th>Length</th>
+                        <th>Edited</th>
+                        <th class="text-end"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in Model.Entries)
+                    {
+                        <tr>
+                            <td>
+                                @e.Name
+                                <span class="role-badge role-@e.Role.ToLower() ms-1">@e.RoleDisplay</span>
+                            </td>
+                            <td><span class="status-pill st-@e.Status.ToLower().Replace(" ", "-")">@e.Status</span></td>
+                            <td>@e.StartText</td>
+                            <td>@e.EndText</td>
+                            <td>@e.DurationText</td>
+                            <td>
+                                @if (e.EditedText != null)
+                                {
+                                    <span class="edited-tag">@e.EditedText</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                @if (e.CanEdit)
+                                {
+                                    <a class="btn btn-brand btn-sm" asp-action="Edit" asp-route-id="@e.Id" asp-route-date="@Model.DateValue">Edit</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="text-muted small mt-3 mb-0">You can edit entries for people ranked below you.</p>
+    }
+</div>

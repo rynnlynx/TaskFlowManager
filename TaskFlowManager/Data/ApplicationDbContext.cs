@@ -10,6 +10,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Business> Businesses { get; set; }
     public DbSet<TaskItem> Tasks { get; set; }
     public DbSet<CalendarEvent> CalendarEvents { get; set; }
+    public DbSet<TimeEntry> TimeEntries { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -25,5 +26,16 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .HasOne(t => t.CreatedBy).WithMany()
             .HasForeignKey(t => t.CreatedById)
             .OnDelete(DeleteBehavior.NoAction);
+
+        builder.Entity<TimeEntry>(e =>
+        {
+            e.HasOne(t => t.User).WithMany().HasForeignKey(t => t.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(t => t.Business).WithMany().HasForeignKey(t => t.BusinessId)
+                .OnDelete(DeleteBehavior.NoAction);
+            e.HasOne(t => t.EditedBy).WithMany().HasForeignKey(t => t.EditedById)
+                .OnDelete(DeleteBehavior.NoAction);
+            e.HasIndex(t => new { t.UserId, t.EndTimeUtc });
+        });
     }
 }

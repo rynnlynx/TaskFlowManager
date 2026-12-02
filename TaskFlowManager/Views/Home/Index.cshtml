@@ -1,8 +1,30 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="app-card h-100">
+            <h5>Calendar</h5>
+            <p class="text-muted mb-0">Coming soon: deadlines and meetings.</p>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        @await Component.InvokeAsync("ClockCard")
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="app-card h-100">
+            <h5>To do</h5>
+            <p class="text-muted mb-0">Coming soon: your tasks for today.</p>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="app-card h-100">
+            <h5>Updates</h5>
+            <p class="text-muted mb-0">Coming soon: updates from your leads.</p>
+        </div>
+    </div>
 </div>

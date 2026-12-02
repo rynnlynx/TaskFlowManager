@@ -1,0 +1,138 @@
+﻿@using TaskFlowManager.ViewModels
+@model ClockCardViewModel
+
+<div class="app-card clock-card h-100">
+    <div class="d-flex justify-content-between align-items-start">
+        <h5 class="mb-0">@(Model.CanClock ? "Clock" : "Who's working")</h5>
+        <span class="text-muted small">Manila time (PHT)</span>
+    </div>
+
+    @if (TempData["ClockMessage"] is string cm)
+    {
+        <div class="alert alert-warning py-2 mt-2 mb-0" role="alert">@cm</div>
+    }
+
+    @if (Model.CanClock)
+    {
+        @if (Model.ClockedIn)
+        {
+            <div class="clock-face clickable" data-bs-toggle="modal" data-bs-target="#statusModal"
+                 role="button" tabindex="0" title="Change status">
+                <div class="clock-time" id="manilaTime">--:--:--</div>
+                <div class="clock-date" id="manilaDate"></div>
+            </div>
+            <div class="mb-1">
+                <span class="status-pill st-@Model.Status.ToLower().Replace(" ", "-")">@Model.Status</span>
+                <span class="small text-muted ms-1">since @Model.SinceText</span>
+            </div>
+        }
+        else
+        {
+            <div class="clock-face">
+                <div class="clock-time" id="manilaTime">--:--:--</div>
+                <div class="clock-date" id="manilaDate"></div>
+            </div>
+            <div class="mb-1"><span class="status-pill st-offline">Not clocked in</span></div>
+        }
+
+        <div class="small text-muted mt-2">
+            Worked today:
+            <span id="workedToday" data-base="@Model.WorkedSeconds"
+                  data-counting="@(Model.IsCounting ? "1" : "0")">0h 0m</span>
+        </div>
+
+        <div class="d-flex gap-2 mt-3">
+            <button type="button" class="btn btn-brand flex-fill"
+                    data-bs-toggle="modal" data-bs-target="#statusModal"
+                    disabled="@Model.ClockedIn">
+                Clock in
+            </button>
+
+            <form asp-controller="Clock" asp-action="ClockOut" method="post" class="flex-fill"
+                  onsubmit="return confirm('Clock out now?');">
+                <button type="submit" class="btn btn-soft w-100" disabled="@(!Model.ClockedIn)">Clock out</button>
+            </form>
+        </div>
+
+        <div class="modal fade" id="statusModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content" style="border-radius:16px;">
+                    <div class="modal-header border-0 pb-0">
+                        <h5 class="modal-title">@(Model.ClockedIn ? "Set your status" : "Clock in")</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form asp-controller="Clock" asp-action="@(Model.ClockedIn ? "SetStatus" : "ClockIn")" method="post">
+                        <div class="modal-body">
+                            <p class="text-muted">
+                                @(Model.ClockedIn ? "Pick what you're doing now." : "Pick a status to start your shift.")
+                            </p>
+                            <div class="status-grid">
+                                @foreach (var s in Model.Statuses)
+                                {
+                                    <button type="submit" name="status" value="@s"
+                                            class="status-option @(Model.ClockedIn && s == Model.Status ? "active" : "")">
+                                        @s
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="clock-time" id="manilaTime">--:--:--</div>
+        <div class="clock-date" id="manilaDate"></div>
+
+        <div class="small text-muted mb-2">@Model.OnlineCount of @Model.Team.Count on the clock</div>
+
+        @if (!Model.Team.Any())
+        {
+            <p class="text-muted mb-0">No one has joined yet. Share your invite code to get started.</p>
+        }
+        else
+        {
+            <div class="who-list">
+                @foreach (var p in Model.Team)
+                {
+                    <div class="who-row">
+                        <div>
+                            <div class="fw-semibold">@p.Name</div>
+                            <div class="small text-muted">@p.RoleDisplay@(p.Since != "" ? " · since " + p.Since : "")</div>
+                        </div>
+                        <span class="status-pill st-@p.Status.ToLower().Replace(" ", "-")">@p.Status</span>
+                    </div>
+                }
+            </div>
+        }
+    }
+</div>
+
+<script>
+    (function () {
+        const tz = 'Asia/Manila';
+        const timeFmt = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit', second: '2-digit' });
+        const dateFmt = new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'long', month: 'long', day: 'numeric' });
+        const t = document.getElementById('manilaTime');
+        const d = document.getElementById('manilaDate');
+        const w = document.getElementById('workedToday');
+        const loaded = Date.now();
+
+        function fmt(s) { return Math.floor(s / 3600) + 'h ' + Math.floor((s % 3600) / 60) + 'm'; }
+
+        function tick() {
+            const now = new Date();
+            t.textContent = timeFmt.format(now);
+            d.textContent = dateFmt.format(now);
+            if (w) {
+                let s = parseInt(w.dataset.base, 10);
+                if (w.dataset.counting === '1') s += Math.floor((Date.now() - loaded) / 1000);
+                w.textContent = fmt(s);
+            }
+        }
+        tick();
+        setInterval(tick, 1000);
+    })();
+</script>
