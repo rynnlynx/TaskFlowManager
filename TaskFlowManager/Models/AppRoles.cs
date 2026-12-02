@@ -1,0 +1,28 @@
+﻿namespace TaskFlowManager.Models;
+
+public static class AppRoles
+{
+    public const string Owner = "Owner";
+    public const string CoOwner = "CoOwner";
+    public const string Manager = "Manager";
+    public const string Supervisor = "Supervisor";
+    public const string Employee = "Employee";
+
+    // Highest rank first
+    public static readonly string[] All = { Owner, CoOwner, Manager, Supervisor, Employee };
+
+    // For [Authorize(Roles = ...)] attributes
+    public const string TeamAccess = Owner + "," + CoOwner + "," + Manager + "," + Supervisor;
+    public const string RoleAdmins = Owner + "," + CoOwner;
+
+    public static int Rank(string role) => role switch
+    {
+        Owner => 5,
+        CoOwner => 4,
+        Manager => 3,
+        Supervisor => 2,
+        _ => 1
+    };
+
+    public static string Display(string role) => role == CoOwner ? "Co-Owner" : role;
+}
