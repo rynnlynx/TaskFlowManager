@@ -258,3 +258,34 @@ body {
     font-size: 0.75rem;
     color: var(--muted);
 }
+
+/* ---------- Updates ---------- */
+.update-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-bottom: 12px;
+}
+
+.update-body {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.update-mini {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--g5);
+}
+
+    .update-mini:last-child {
+        border-bottom: 0;
+    }
+
+.update-preview {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    margin-top: 4px;
+}

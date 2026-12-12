@@ -1,0 +1,70 @@
+﻿@using TaskFlowManager.ViewModels
+@model UpdatesIndexViewModel
+@{
+    ViewData["Title"] = "Updates";
+}
+
+<div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+    <div>
+        <h1 class="page-title">Updates</h1>
+        <p class="page-sub mb-0">News and notes from your leads.</p>
+    </div>
+    @if (Model.CanPost)
+    {
+        <a class="btn btn-brand" asp-action="Create">Post an update</a>
+    }
+</div>
+
+@if (TempData["Message"] is string msg)
+{
+    <div class="alert alert-success" role="alert">@msg</div>
+}
+
+@if (!Model.Items.Any())
+{
+    <div class="app-card">
+        <h5>No updates yet</h5>
+        <p class="text-muted mb-0">
+            @(Model.CanPost ? "Post the first one to keep your team in the loop." : "When your leads post something, it will show up here.")
+        </p>
+    </div>
+}
+else
+{
+    @foreach (var u in Model.Items)
+    {
+        <div class="app-card update-card">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <h5 class="mb-1">@u.Title</h5>
+                @if (u.CanEdit || u.CanDelete)
+                {
+                    <div class="d-flex gap-2 flex-shrink-0">
+                        @if (u.CanEdit)
+                        {
+                            <a class="btn btn-soft btn-sm" asp-action="Edit" asp-route-id="@u.Id">Edit</a>
+                        }
+                        @if (u.CanDelete)
+                        {
+                            <form asp-action="Delete" method="post" class="d-inline"
+                                  onsubmit="return confirm('Delete this update?');">
+                                <input type="hidden" name="id" value="@u.Id" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                            </form>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="update-meta">
+                <span class="role-badge role-@u.AuthorRole.ToLower()">@u.AuthorRoleDisplay</span>
+                <span>@u.AuthorName</span>
+                <span>&middot; @u.PostedText</span>
+                @if (u.EditedText != null)
+                {
+                    <span>&middot; @u.EditedText</span>
+                }
+                <span>&middot; For: @u.AudienceText</span>
+            </div>
+            <div class="update-body">@u.Body</div>
+        </div>
+    }
+}
