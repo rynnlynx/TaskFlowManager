@@ -1,0 +1,25 @@
+﻿@using TaskFlowManager.ViewModels
+@model List<UpdateRowViewModel>
+
+<div class="app-card h-100">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="mb-0">Updates</h5>
+        <a asp-controller="Updates" asp-action="Index" class="small fw-semibold" style="color:var(--brand);text-decoration:none;">View all</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <p class="text-muted mb-0">No updates yet.</p>
+    }
+    else
+    {
+        @foreach (var u in Model)
+        {
+            <div class="update-mini">
+                <div class="fw-semibold">@u.Title</div>
+                <div class="small text-muted">@u.AuthorName (@u.AuthorRoleDisplay) &middot; @u.PostedText</div>
+                <div class="update-preview">@u.Preview</div>
+            </div>
+        }
+    }
+</div>
