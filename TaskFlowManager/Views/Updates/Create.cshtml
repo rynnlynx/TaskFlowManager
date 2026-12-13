@@ -1,0 +1,14 @@
+﻿@using TaskFlowManager.ViewModels
+@model UpdateFormViewModel
+@{
+    ViewData["Title"] = "Post an update";
+}
+
+<h1 class="page-title">Post an update</h1>
+<p class="page-sub">Share news with the people below you.</p>
+
+<partial name="_UpdateForm" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

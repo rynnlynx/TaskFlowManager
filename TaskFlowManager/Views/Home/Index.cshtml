@@ -22,9 +22,6 @@
         </div>
     </div>
     <div class="col-lg-7">
-        <div class="app-card h-100">
-            <h5>Updates</h5>
-            <p class="text-muted mb-0">Coming soon: updates from your leads.</p>
-        </div>
+        @await Component.InvokeAsync("UpdatesCard")
     </div>
 </div>

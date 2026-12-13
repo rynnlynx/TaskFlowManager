@@ -11,6 +11,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<TaskItem> Tasks { get; set; }
     public DbSet<CalendarEvent> CalendarEvents { get; set; }
     public DbSet<TimeEntry> TimeEntries { get; set; }
+    public DbSet<Announcement> Announcements { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -36,6 +37,15 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             e.HasOne(t => t.EditedBy).WithMany().HasForeignKey(t => t.EditedById)
                 .OnDelete(DeleteBehavior.NoAction);
             e.HasIndex(t => new { t.UserId, t.EndTimeUtc });
+        });
+
+        builder.Entity<Announcement>(e =>
+        {
+            e.HasOne(a => a.Author).WithMany().HasForeignKey(a => a.AuthorId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(a => a.Business).WithMany().HasForeignKey(a => a.BusinessId)
+                .OnDelete(DeleteBehavior.NoAction);
+            e.HasIndex(a => new { a.BusinessId, a.CreatedAtUtc });
         });
     }
 }

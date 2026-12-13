@@ -28,4 +28,15 @@ public static class AppRoles
 
     // Owner and Co-Owner don't clock in. Manager, Supervisor, and Employee do.
     public static bool CanClock(string role) => Rank(role) <= Rank(Manager);
+
+    // Supervisor and above can post updates
+    public static bool CanPost(string role) => Rank(role) >= Rank(Supervisor);
+
+    public static string AudienceLabel(int rank) => rank switch
+    {
+        >= 4 => "Everyone except the Owner",
+        3 => "Managers, Supervisors, and Employees",
+        2 => "Supervisors and Employees",
+        _ => "Employees only"
+    };
 }
