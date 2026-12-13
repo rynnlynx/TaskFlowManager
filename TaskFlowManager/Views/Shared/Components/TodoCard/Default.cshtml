@@ -1,0 +1,58 @@
+﻿@using TaskFlowManager.Models
+@using TaskFlowManager.ViewModels
+@model TodoCardViewModel
+@{
+    var here = Url.Action("Index", "Home") ?? "/";
+}
+
+<div class="app-card h-100">
+    <div class="d-flex justify-content-between align-items-center mb-1">
+        <h5 class="mb-0">To do</h5>
+        <a asp-controller="Tasks" asp-action="Index" class="small fw-semibold"
+           style="color:var(--brand);text-decoration:none;">View all</a>
+    </div>
+    <div class="small text-muted mb-2">Due today or overdue</div>
+
+    @if (!Model.Items.Any())
+    {
+        <p class="text-muted mb-0">
+            @(Model.OpenCount == 0 ? "You're all caught up." : "Nothing due today.")
+        </p>
+    }
+    else
+    {
+        @foreach (var t in Model.Items)
+        {
+            <div class="todo-item">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div class="fw-semibold">@t.Title</div>
+                    <span class="tprio tprio-@t.Priority.ToLower()">@t.Priority</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-1">
+                    <span class="small @(t.IsOverdue ? "due-overdue" : "due-today")">
+                        @(t.IsOverdue ? "Overdue since " + t.DueText : "Due today")
+                    </span>
+                    <form asp-controller="Tasks" asp-action="ChangeStatus" method="post">
+                        <input type="hidden" name="id" value="@t.Id" />
+                        <input type="hidden" name="returnUrl" value="@here" />
+                        <select name="status" aria-label="Status"
+                                class="form-select form-select-sm status-select ts-@t.Status.ToLower().Replace(" ", "-")"
+                                onchange="this.form.submit()">
+                            @foreach (var s in TaskOptions.Statuses)
+                            {
+                                <option value="@s" selected="@(s == t.Status)">@s</option>
+                            }
+                        </select>
+                    </form>
+                </div>
+            </div>
+        }
+        @if (Model.LaterCount > 0)
+        {
+            <div class="small text-muted mt-2">
+                + @Model.LaterCount more coming up.
+                <a asp-controller="Tasks" asp-action="Index">See all</a>
+            </div>
+        }
+    }
+</div>

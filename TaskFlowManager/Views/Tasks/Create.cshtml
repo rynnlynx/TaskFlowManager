@@ -1,0 +1,14 @@
+﻿@using TaskFlowManager.ViewModels
+@model TaskFormViewModel
+@{
+    ViewData["Title"] = "New task";
+}
+
+<h1 class="page-title">New task</h1>
+<p class="page-sub">Add the details and pick who's on it.</p>
+
+<partial name="_TaskForm" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
