@@ -16,10 +16,7 @@
 
 <div class="row g-4">
     <div class="col-lg-5">
-        <div class="app-card h-100">
-            <h5>To do</h5>
-            <p class="text-muted mb-0">Coming soon: your tasks for today.</p>
-        </div>
+        @await Component.InvokeAsync("TodoCard")
     </div>
     <div class="col-lg-7">
         <div class="app-card h-100">

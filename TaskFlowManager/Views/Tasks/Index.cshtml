@@ -1,0 +1,146 @@
+﻿@using TaskFlowManager.Models
+@using TaskFlowManager.ViewModels
+@model TasksIndexViewModel
+@{
+    ViewData["Title"] = "Tasks";
+    var here = Context.Request.Path.Value + Context.Request.QueryString.Value;
+    bool team = Model.Scope == "team";
+}
+
+<div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+    <div>
+        <h1 class="page-title">@(team ? "Team tasks" : "My tasks")</h1>
+        <p class="page-sub mb-0">@(team ? "Every task in your business." : "Everything assigned to you.")</p>
+    </div>
+    @if (Model.IsLead)
+    {
+        <a class="btn btn-brand" asp-action="Create">New task</a>
+    }
+</div>
+
+@if (TempData["Message"] is string msg)
+{
+    <div class="alert alert-success" role="alert">@msg</div>
+}
+
+<div class="filter-bar">
+    @if (Model.IsLead)
+    {
+        <a class="chip @(!team ? "active" : "")" asp-action="Index" asp-route-scope="mine" asp-route-sort="@Model.Sort">My tasks</a>
+        <a class="chip @(team ? "active" : "")" asp-action="Index" asp-route-scope="team" asp-route-sort="@Model.Sort">Team tasks</a>
+        <span class="chip-divider"></span>
+    }
+    <a class="chip @(Model.Status == null ? "active" : "")" asp-action="Index"
+       asp-route-scope="@Model.Scope" asp-route-sort="@Model.Sort">All (@Model.Total)</a>
+    @foreach (var s in TaskOptions.Statuses)
+    {
+        <a class="chip @(Model.Status == s ? "active" : "")" asp-action="Index"
+           asp-route-scope="@Model.Scope" asp-route-status="@s" asp-route-sort="@Model.Sort">
+            @s (@(Model.Counts.GetValueOrDefault(s, 0)))
+        </a>
+    }
+
+    <form method="get" asp-action="Index" class="ms-auto d-flex align-items-center gap-2">
+        <input type="hidden" name="scope" value="@Model.Scope" />
+        <input type="hidden" name="status" value="@Model.Status" />
+        <label for="sort" class="small text-muted mb-0">Sort by</label>
+        <select id="sort" name="sort" class="form-select form-select-sm" style="width:auto" onchange="this.form.submit()">
+            <option value="due" selected="@(Model.Sort == "due")">Due date</option>
+            <option value="priority" selected="@(Model.Sort == "priority")">Priority</option>
+            <option value="status" selected="@(Model.Sort == "status")">Status</option>
+        </select>
+    </form>
+</div>
+
+<div class="app-card">
+    @if (!Model.Rows.Any())
+    {
+        <h5>No tasks here</h5>
+        <p class="text-muted mb-0">
+            @(Model.Status != null ? "Nothing matches this filter." : Model.IsLead ? "Create a task to get your team moving." : "You're all caught up.")
+        </p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table team-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Task</th>
+                        @if (team)
+                        {
+                            <th>Assigned to</th>
+                        }
+                        <th>Due</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th class="text-end"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in Model.Rows)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@t.Title</div>
+                                @if (!string.IsNullOrWhiteSpace(t.Description))
+                                {
+                                    <div class="small text-muted task-desc">@t.Description</div>
+                                }
+                            </td>
+                            @if (team)
+                            {
+                                <td>@t.AssignedTo</td>
+                            }
+                            <td class="@(t.IsOverdue ? "due-overdue" : t.IsToday ? "due-today" : "")">
+                                @t.DueText
+                                @if (t.IsOverdue)
+                                {
+                                    <div class="small">Overdue</div>
+                                }
+                                else if (t.IsToday && t.Status != TaskOptions.Done)
+                                {
+
+                                    <div class="small">Today</div>
+                                }
+                            </td>
+                            <td><span class="tprio tprio-@t.Priority.ToLower()">@t.Priority</span></td>
+                            <td>
+                                @if (t.CanChangeStatus)
+                                {
+                                    <form asp-action="ChangeStatus" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@t.Id" />
+                                        <input type="hidden" name="returnUrl" value="@here" />
+                                        <select name="status" aria-label="Status"
+                                                class="form-select form-select-sm status-select ts-@t.Status.ToLower().Replace(" ", "-")"
+                                                onchange="this.form.submit()">
+                                            @foreach (var s in TaskOptions.Statuses)
+                                            {
+                                                <option value="@s" selected="@(s == t.Status)">@s</option>
+                                            }
+                                        </select>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="status-pill ts-@t.Status.ToLower().Replace(" ", "-")">@t.Status</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                @if (t.CanManage)
+                                {
+                                    <a class="btn btn-soft btn-sm" asp-action="Edit" asp-route-id="@t.Id">Edit</a>
+                                    <form asp-action="Delete" method="post" class="d-inline"
+                                          onsubmit="return confirm('Delete this task?');">
+                                        <input type="hidden" name="id" value="@t.Id" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

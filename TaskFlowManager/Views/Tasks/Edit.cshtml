@@ -1,0 +1,14 @@
+﻿@using TaskFlowManager.ViewModels
+@model TaskFormViewModel
+@{
+    ViewData["Title"] = "Edit task";
+}
+
+<h1 class="page-title">Edit task</h1>
+<p class="page-sub">Update the details or reassign it.</p>
+
+<partial name="_TaskForm" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
