@@ -399,3 +399,61 @@ body {
     .todo-item:last-child {
         border-bottom: 0;
     }
+
+/* ---------- Profile ---------- */
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    padding-bottom: 20px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--g5);
+}
+
+.profile-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--g3);
+    color: var(--ink);
+    display: inline-grid;
+    place-items: center;
+    font-size: 2rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.profile-business {
+    color: var(--muted);
+    font-weight: 600;
+    margin-left: 8px;
+}
+
+.profile-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 4px 32px;
+    margin: 0;
+}
+
+.profile-field {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--g5);
+    min-width: 0;
+}
+
+    .profile-field dt {
+        color: var(--muted);
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-bottom: 2px;
+    }
+
+    .profile-field dd {
+        margin: 0;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
