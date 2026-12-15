@@ -15,12 +15,16 @@ public class TasksController : Controller
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly ApplicationDbContext _db;
+    private readonly TaskFileStore _files;
 
-    public TasksController(UserManager<ApplicationUser> userManager, ApplicationDbContext db)
+    public TasksController(UserManager<ApplicationUser> userManager,
+        ApplicationDbContext db, TaskFileStore files)
     {
         _userManager = userManager;
         _db = db;
+        _files = files;
     }
+
 
     private async Task<int> MyRankAsync(ApplicationUser me)
     {
@@ -214,8 +218,14 @@ public class TasksController : Controller
         var (item, _, _, fail) = await LoadManageableAsync(id);
         if (fail != null) return fail;
 
+        var stored = await _db.TaskAttachments
+            .Where(a => a.TaskItemId == item!.Id)
+            .Select(a => a.StoredName)
+            .ToListAsync();
+
         _db.Tasks.Remove(item!);
-        await _db.SaveChangesAsync();
+        await _db.SaveChangesAsync();          // comments and file records are removed by the cascade
+        foreach (var s in stored) _files.Delete(s);
 
         TempData["Message"] = "Task deleted.";
         return RedirectToAction(nameof(Index), new { scope = "team" });

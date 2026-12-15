@@ -50,4 +50,13 @@ public static class TaskRules
             CanChangeStatus = manage || t.AssignedToId == myId
         };
     }
+
+    // Who can open the task page: the assignee, the creator, and any lead in the business
+    public static bool CanView(string myId, int myRank, TaskItem t) =>
+        t.AssignedToId == myId || t.CreatedById == myId
+        || myRank >= AppRoles.Rank(AppRoles.Supervisor);
+
+    // Who can comment and upload: the assignee, the creator, and anyone who can edit the task
+    public static bool IsInvolved(string myId, int myRank, TaskItem t, Dictionary<string, int> ranks) =>
+        t.AssignedToId == myId || t.CreatedById == myId || CanManage(myId, myRank, t, ranks);
 }

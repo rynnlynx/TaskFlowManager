@@ -11,13 +11,11 @@
         <a asp-controller="Tasks" asp-action="Index" class="small fw-semibold"
            style="color:var(--brand);text-decoration:none;">View all</a>
     </div>
-    <div class="small text-muted mb-2">Due today or overdue</div>
+    <div class="small text-muted mb-2">Past due first, then highest priority, then closest deadline</div>
 
     @if (!Model.Items.Any())
     {
-        <p class="text-muted mb-0">
-            @(Model.OpenCount == 0 ? "You're all caught up." : "Nothing due today.")
-        </p>
+        <p class="text-muted mb-0">You're all caught up.</p>
     }
     else
     {
@@ -25,12 +23,13 @@
         {
             <div class="todo-item">
                 <div class="d-flex justify-content-between align-items-start gap-2">
-                    <div class="fw-semibold">@t.Title</div>
+                    <a asp-controller="TaskDetails" asp-action="Index" asp-route-id="@t.Id"
+                       class="task-link fw-semibold">@t.Title</a>
                     <span class="tprio tprio-@t.Priority.ToLower()">@t.Priority</span>
                 </div>
                 <div class="d-flex justify-content-between align-items-center mt-1">
-                    <span class="small @(t.IsOverdue ? "due-overdue" : "due-today")">
-                        @(t.IsOverdue ? "Overdue since " + t.DueText : "Due today")
+                    <span class="small @(t.IsOverdue ? "due-overdue" : t.IsToday ? "due-today" : "text-muted")">
+                        @(t.IsOverdue ? "Overdue since " + t.DueText : t.IsToday ? "Due today" : "Due " + t.DueText)
                     </span>
                     <form asp-controller="Tasks" asp-action="ChangeStatus" method="post">
                         <input type="hidden" name="id" value="@t.Id" />
@@ -50,7 +49,7 @@
         @if (Model.LaterCount > 0)
         {
             <div class="small text-muted mt-2">
-                + @Model.LaterCount more coming up.
+                + @Model.LaterCount more.
                 <a asp-controller="Tasks" asp-action="Index">See all</a>
             </div>
         }
