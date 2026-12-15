@@ -399,3 +399,112 @@ body {
     .todo-item:last-child {
         border-bottom: 0;
     }
+
+/* ---------- Task details ---------- */
+.back-link {
+    color: var(--brand);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+    .back-link:hover {
+        text-decoration: underline;
+    }
+
+.task-link {
+    color: var(--ink);
+    text-decoration: none;
+}
+
+    .task-link:hover {
+        color: var(--brand);
+        text-decoration: underline;
+    }
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--g5);
+}
+
+    .detail-row:last-child {
+        border-bottom: 0;
+    }
+
+.detail-label {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.file-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--g5);
+}
+
+.file-info {
+    min-width: 0;
+}
+
+.file-name {
+    font-weight: 600;
+    color: var(--brand);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+    .file-name:hover {
+        text-decoration: underline;
+    }
+
+.upload-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.comment {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--g5);
+    margin-bottom: 10px;
+}
+
+.comment-system {
+    background: #fff;
+    border: 1px dashed var(--g1);
+}
+
+.link-btn {
+    background: none;
+    border: 0;
+    color: #C0392B;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0;
+}
+
+    .link-btn:hover {
+        text-decoration: underline;
+    }
+
+/* Space between cards stacked in the same column */
+.row > [class*="col-"] > .app-card + .app-card {
+    margin-top: 24px;
+}
+
+/* Clickable rows */
+.row-link {
+    cursor: pointer;
+}
+
+    .row-link:hover > td {
+        background: var(--g5);
+    }

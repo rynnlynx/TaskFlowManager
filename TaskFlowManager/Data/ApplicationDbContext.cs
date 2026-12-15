@@ -12,6 +12,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<CalendarEvent> CalendarEvents { get; set; }
     public DbSet<TimeEntry> TimeEntries { get; set; }
     public DbSet<Announcement> Announcements { get; set; }
+    public DbSet<TaskComment> TaskComments { get; set; }
+    public DbSet<TaskAttachment> TaskAttachments { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -46,6 +48,24 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             e.HasOne(a => a.Business).WithMany().HasForeignKey(a => a.BusinessId)
                 .OnDelete(DeleteBehavior.NoAction);
             e.HasIndex(a => new { a.BusinessId, a.CreatedAtUtc });
+        });
+
+        builder.Entity<TaskComment>(e =>
+        {
+            e.HasOne(c => c.TaskItem).WithMany().HasForeignKey(c => c.TaskItemId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(c => c.Author).WithMany().HasForeignKey(c => c.AuthorId)
+                .OnDelete(DeleteBehavior.NoAction);
+            e.HasIndex(c => c.TaskItemId);
+        });
+
+        builder.Entity<TaskAttachment>(e =>
+        {
+            e.HasOne(a => a.TaskItem).WithMany().HasForeignKey(a => a.TaskItemId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(a => a.UploadedBy).WithMany().HasForeignKey(a => a.UploadedById)
+                .OnDelete(DeleteBehavior.NoAction);
+            e.HasIndex(a => a.TaskItemId);
         });
     }
 }

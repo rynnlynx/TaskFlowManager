@@ -1,0 +1,190 @@
+﻿@using TaskFlowManager.Models
+@using TaskFlowManager.ViewModels
+@model TaskDetailsViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    var here = Context.Request.Path.Value + Context.Request.QueryString.Value;
+    var statusClass = "ts-" + Model.Status.ToLower().Replace(" ", "-");
+}
+
+<p class="mb-2"><a asp-controller="Tasks" asp-action="Index" class="back-link">&larr; Back to tasks</a></p>
+
+@if (TempData["Message"] is string msg)
+{
+    <div class="alert alert-success" role="alert">@msg</div>
+}
+@if (TempData["TaskError"] is string err)
+{
+    <div class="alert alert-danger" role="alert">@err</div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+
+        <div class="app-card">
+            <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+                <h1 class="page-title mb-1" style="font-size:1.6rem;">@Model.Title</h1>
+                @if (Model.CanManage)
+                {
+                    <a class="btn btn-soft btn-sm" asp-controller="Tasks" asp-action="Edit" asp-route-id="@Model.Id">Edit task</a>
+                }
+            </div>
+            @if (!string.IsNullOrWhiteSpace(Model.Description))
+            {
+                <div class="update-body mt-2">@Model.Description</div>
+            }
+            else
+            {
+                <p class="text-muted mt-2 mb-0">No description.</p>
+            }
+        </div>
+
+        <div class="app-card" id="files">
+            <h5 class="mb-3">Files (@Model.Files.Count)</h5>
+
+            @if (!Model.Files.Any())
+            {
+                <p class="text-muted">No files yet.</p>
+            }
+            else
+            {
+                @foreach (var f in Model.Files)
+                {
+                    <div class="file-row">
+                        <div class="file-info">
+                            <a asp-action="Download" asp-route-id="@Model.Id" asp-route-fileId="@f.Id"
+                               class="file-name">@f.FileName</a>
+                            <div class="small text-muted">@f.SizeText &middot; @f.UploadedBy &middot; @f.UploadedText</div>
+                        </div>
+                        @if (f.CanDelete)
+                        {
+                            <form asp-action="DeleteFile" method="post" onsubmit="return confirm('Delete this file?');">
+                                <input type="hidden" name="id" value="@Model.Id" />
+                                <input type="hidden" name="fileId" value="@f.Id" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                            </form>
+                        }
+                    </div>
+                }
+            }
+
+            @if (Model.IsInvolved)
+            {
+                <form asp-action="Upload" method="post" enctype="multipart/form-data" class="upload-form">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="file" name="files" multiple class="form-control form-control-sm"
+                           accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt,.png,.jpg,.jpeg" />
+                    <button type="submit" class="btn btn-brand btn-sm">Upload</button>
+                </form>
+                <div class="form-text">Up to 5 files at a time, 10 MB each. PDF, Word, Excel, PowerPoint, CSV, TXT, PNG, or JPG.</div>
+            }
+        </div>
+
+        <div class="app-card" id="comments">
+            <h5 class="mb-3">Comments (@Model.Comments.Count(c => !c.IsSystem))</h5>
+
+            @if (!Model.Comments.Any())
+            {
+                <p class="text-muted">No comments yet.</p>
+            }
+            @foreach (var c in Model.Comments)
+            {
+                <div class="comment @(c.IsSystem ? "comment-system" : "")">
+                    <div class="d-flex justify-content-between gap-2">
+                        <div class="small">
+                            @if (!c.IsSystem) { <span class="fw-semibold">@c.AuthorName</span> }
+                            <span class="text-muted">@(c.IsSystem ? "" : "· ")@c.PostedText</span>
+                        </div>
+                        @if (c.CanDelete)
+                        {
+                            <form asp-action="DeleteComment" method="post" onsubmit="return confirm('Delete this comment?');">
+                                <input type="hidden" name="id" value="@Model.Id" />
+                                <input type="hidden" name="commentId" value="@c.Id" />
+                                <button type="submit" class="link-btn">Delete</button>
+                            </form>
+                        }
+                    </div>
+                    <div class="update-body">@c.Body</div>
+                </div>
+            }
+
+            @if (Model.IsInvolved)
+            {
+                <form asp-action="AddComment" method="post" class="mt-3">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <textarea name="body" class="form-control" rows="3" maxlength="1000"
+                              placeholder="Share an update on your progress" aria-label="Comment"></textarea>
+                    <button type="submit" class="btn btn-brand btn-sm mt-2">Post comment</button>
+                </form>
+            }
+            else
+            {
+                <p class="text-muted small mb-0 mt-2">Only the people on this task can comment.</p>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="app-card">
+            <h5 class="mb-3">Details</h5>
+
+            <div class="detail-row">
+                <span class="detail-label">Status</span>
+                @if (Model.CanChangeStatus)
+                {
+                    <form asp-controller="Tasks" asp-action="ChangeStatus" method="post">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="returnUrl" value="@here" />
+                        <select name="status" aria-label="Status"
+                                class="form-select form-select-sm status-select @statusClass"
+                                onchange="this.form.submit()">
+                            @foreach (var s in TaskOptions.Statuses)
+                            {
+                                <option value="@s" selected="@(s == Model.Status)">@s</option>
+                            }
+                        </select>
+                    </form>
+                }
+                else
+                {
+                    <span class="status-pill @statusClass">@Model.Status</span>
+                }
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Deadline</span>
+                <span class="@(Model.IsOverdue ? "due-overdue" : Model.IsToday ? "due-today" : "")">
+                    @Model.DueText@(Model.IsOverdue ? " (overdue)" : "")
+                </span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Priority</span>
+                <span class="tprio tprio-@Model.Priority.ToLower()">@Model.Priority</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Assigned to</span>
+                <span>@Model.AssignedTo</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Created by</span>
+                <span>@Model.CreatedBy</span>
+            </div>
+        </div>
+
+        @if (Model.CanTurnIn)
+        {
+            <div class="app-card">
+                <h5 class="mb-1">Turn in</h5>
+                <p class="text-muted small">Upload your files first, then turn in. This marks the task as done.</p>
+                @{
+                    string? turnInConfirm = Model.Files.Any() ? null : "No files are attached. Turn in anyway?";
+                }
+                <form asp-action="TurnIn" method="post" data-confirm="@turnInConfirm">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <textarea name="note" class="form-control form-control-sm mb-2" rows="2" maxlength="500"
+                              placeholder="Add a note (optional)" aria-label="Note"></textarea>
+                    <button type="submit" class="btn btn-brand w-100">Turn in and mark as done</button>
+                </form>
+            </div>
+        }
+    </div>
+</div>
