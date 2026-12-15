@@ -1,0 +1,81 @@
+@using TaskFlowManager.ViewModels
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "Profile";
+}
+
+<h1 class="page-title">Your profile</h1>
+<p class="page-sub">Your personal information</p>
+
+<div class="app-card">
+    <div class="profile-header">
+        <span class="profile-avatar">@Model.Initial</span>
+        <div>
+            <h4 class="mb-1">@(string.IsNullOrWhiteSpace(Model.FullName) ? Model.Email : Model.FullName)</h4>
+            <span class="role-badge role-@Model.Role.ToLower()">@Model.RoleDisplay</span>
+            @if (!string.IsNullOrEmpty(Model.BusinessName))
+            {
+                <span class="profile-business">@Model.BusinessName</span>
+            }
+        </div>
+    </div>
+
+    <dl class="profile-fields">
+        <div class="profile-field">
+            <dt>Full name</dt>
+            <dd>
+                @if (string.IsNullOrWhiteSpace(Model.FullName))
+                {
+                    <span class="text-muted">Not set</span>
+                }
+                else
+                {
+                    @Model.FullName
+                }
+            </dd>
+        </div>
+        <div class="profile-field">
+            <dt>Email</dt>
+            <dd>@Model.Email</dd>
+        </div>
+        <div class="profile-field">
+            <dt>Username</dt>
+            <dd>@Model.UserName</dd>
+        </div>
+        <div class="profile-field">
+            <dt>Phone number</dt>
+            <dd>
+                @if (string.IsNullOrWhiteSpace(Model.PhoneNumber))
+                {
+                    <span class="text-muted">Not set</span>
+                }
+                else
+                {
+                    @Model.PhoneNumber
+                }
+            </dd>
+        </div>
+        <div class="profile-field">
+            <dt>Role</dt>
+            <dd>@Model.RoleDisplay</dd>
+        </div>
+        <div class="profile-field">
+            <dt>Business</dt>
+            <dd>
+                @if (string.IsNullOrEmpty(Model.BusinessName))
+                {
+                    <span class="text-muted">Not set</span>
+                }
+                else
+                {
+                    @Model.BusinessName
+                }
+            </dd>
+        </div>
+    </dl>
+
+    <div class="d-flex flex-wrap gap-2 mt-4">
+        <a class="btn btn-brand btn-sm" asp-area="Identity" asp-page="/Account/Manage/Index">Account settings</a>
+        <a class="btn btn-soft btn-sm" asp-area="Identity" asp-page="/Account/Manage/ChangePassword">Change password</a>
+    </div>
+</div>

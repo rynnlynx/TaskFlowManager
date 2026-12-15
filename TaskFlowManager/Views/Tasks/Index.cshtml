@@ -80,9 +80,9 @@
                 <tbody>
                     @foreach (var t in Model.Rows)
                     {
-                        <tr>
+                        <tr class="row-link" data-href="@Url.Action("Index", "TaskDetails", new { id = t.Id })">
                             <td>
-                                <div class="fw-semibold">@t.Title</div>
+                                <a asp-controller="TaskDetails" asp-action="Index" asp-route-id="@t.Id" class="task-link fw-semibold">@t.Title</a>
                                 @if (!string.IsNullOrWhiteSpace(t.Description))
                                 {
                                     <div class="small text-muted task-desc">@t.Description</div>

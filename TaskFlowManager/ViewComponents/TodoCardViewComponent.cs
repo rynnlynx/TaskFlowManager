@@ -28,27 +28,26 @@ public class TodoCardViewComponent : ViewComponent
         int myRank = roles.Select(AppRoles.Rank).DefaultIfEmpty(1).Max();
 
         var today = ManilaTime.ToManila(DateTime.UtcNow).Date;
-        var tomorrow = today.AddDays(1);
 
-        var mine = _db.Tasks.Where(t => t.BusinessId == me.BusinessId
+        var open = _db.Tasks.Where(t => t.BusinessId == me.BusinessId
                                         && t.AssignedToId == me.Id
                                         && t.Status != TaskOptions.Done);
 
-        int open = await mine.CountAsync();
+        int openCount = await open.CountAsync();
 
-        // Today's work: due today or overdue, most urgent first
-        var due = await mine
-            .Where(t => t.DueDate < tomorrow)
-            .OrderBy(t => t.DueDate)
+        // 1) past due first  2) highest priority  3) closest deadline
+        var items = await open
+            .OrderBy(t => t.DueDate < today ? 0 : 1)
             .ThenBy(t => t.Priority == "High" ? 0 : t.Priority == "Medium" ? 1 : 2)
+            .ThenBy(t => t.DueDate)
             .Take(6)
             .ToListAsync();
 
-        var noRanks = new Dictionary<string, int>();   // not needed: these are all my own tasks
+        var noRanks = new Dictionary<string, int>();   // these are all my own tasks
         return View(new TodoCardViewModel
         {
-            OpenCount = open,
-            Items = due.Select(t => TaskRules.ToRow(t, me.Id, myRank, noRanks, today)).ToList()
+            OpenCount = openCount,
+            Items = items.Select(t => TaskRules.ToRow(t, me.Id, myRank, noRanks, today)).ToList()
         });
     }
 }

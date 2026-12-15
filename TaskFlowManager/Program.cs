@@ -25,6 +25,8 @@ builder.Services.Configure<SecurityStampValidatorOptions>(options =>
     options.ValidationInterval = TimeSpan.Zero;
 });
 
+builder.Services.AddSingleton<TaskFlowManager.Services.TaskFileStore>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

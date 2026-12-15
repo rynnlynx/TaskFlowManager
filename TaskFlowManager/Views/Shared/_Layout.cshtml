@@ -29,6 +29,15 @@
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Updates" asp-action="Index">Updates</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Profile" asp-action="Index">Profile</a>
+                            </li>
+                        }
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Tasks" asp-action="Index">Tasks</a>
+                            </li>
                         }
                         @if (User.IsInRole("Owner") || User.IsInRole("CoOwner") || User.IsInRole("Manager") || User.IsInRole("Supervisor"))
                         {
