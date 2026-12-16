@@ -1,0 +1,523 @@
+﻿@using System.Text.Json
+@using TaskFlowManager.ViewModels
+@model CalendarCardViewModel
+@{
+    var calendarData = JsonSerializer.Serialize(new { events = Model.Events, tasks = Model.Tasks },
+        new JsonSerializerOptions(JsonSerializerDefaults.Web));
+    var taskUrlTemplate = Url.Action("Index", "TaskDetails", new { id = 0 }) ?? "/TaskDetails/Index/0";
+}
+
+<div class="app-card calendar-card" id="taskflowCalendar"
+     data-initial-date="@Model.InitialDate.ToString("yyyy-MM-dd")"
+     data-today-date="@Model.Today.ToString("yyyy-MM-dd")"
+     data-can-manage="@(Model.CanManageEvents ? "true" : "false")"
+     data-task-url-template="@taskUrlTemplate">
+    <div class="calendar-toolbar">
+        <div class="calendar-toolbar-main">
+            <div class="calendar-title-wrap">
+                <h5 class="mb-0">Calendar</h5>
+                <span class="calendar-subtitle">Your tasks and team schedule · Manila time (PHT)</span>
+            </div>
+            <div class="calendar-navigation">
+                <button type="button" class="calendar-nav-btn" id="calendarPrev" aria-label="Previous period" title="Previous period">‹</button>
+                <button type="button" class="calendar-nav-btn" id="calendarNext" aria-label="Next period" title="Next period">›</button>
+                <button type="button" class="calendar-today-btn" id="calendarToday">Today</button>
+                <strong class="calendar-period-title" id="calendarPeriodTitle" aria-live="polite"></strong>
+            </div>
+        </div>
+        <div class="calendar-toolbar-actions">
+            <input type="date" class="form-control form-control-sm calendar-date-jump" id="calendarDateJump"
+                   aria-label="Go to date" value="@Model.InitialDate.ToString("yyyy-MM-dd")" />
+            <div class="calendar-view-switch" role="group" aria-label="Calendar view">
+                <button type="button" class="active" data-calendar-view="month" aria-pressed="true">Month</button>
+                <button type="button" data-calendar-view="week" aria-pressed="false">Week</button>
+                <button type="button" data-calendar-view="day" aria-pressed="false">Day</button>
+            </div>
+            @if (Model.CanManageEvents)
+            {
+                <button type="button" class="btn btn-brand calendar-add-btn" id="calendarAddEvent">＋ Add event</button>
+            }
+        </div>
+    </div>
+
+    @if (TempData["CalendarMessage"] is string message)
+    {
+        <div class="alert alert-success py-2 mt-3 mb-0" role="status">@message</div>
+    }
+
+    <div class="calendar-legend" aria-label="Calendar legend">
+        <span><i class="calendar-legend-dot legend-event"></i> Events</span>
+        <span><i class="calendar-legend-dot legend-task"></i> Task deadlines</span>
+        <span><i class="calendar-legend-dot legend-done"></i> Completed tasks</span>
+    </div>
+
+    <div id="calendarGrid" class="calendar-grid" aria-live="polite"></div>
+
+    <section class="calendar-agenda" aria-labelledby="calendarAgendaTitle">
+        <div class="calendar-agenda-heading">
+            <div>
+                <div class="calendar-agenda-kicker">SELECTED DATE</div>
+                <h6 id="calendarAgendaTitle" class="mb-0"></h6>
+            </div>
+            <span id="calendarAgendaCount" class="calendar-agenda-count"></span>
+        </div>
+        <div id="calendarAgendaItems" class="calendar-agenda-items"></div>
+    </section>
+
+    <script type="application/json" id="calendar-data">@Html.Raw(calendarData)</script>
+
+    <dialog class="calendar-dialog" id="calendarEventDialog" aria-labelledby="calendarDialogTitle">
+        <div class="calendar-dialog-header">
+            <div>
+                <div class="calendar-agenda-kicker">SCHEDULE</div>
+                <h5 id="calendarDialogTitle" class="mb-0">New event</h5>
+            </div>
+            <button type="button" class="calendar-dialog-close" id="calendarDialogClose" aria-label="Close">×</button>
+        </div>
+        <form id="calendarEventForm" method="post" action="@Url.Action("Save", "Calendar")">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" id="calendarEventId" value="0" />
+            <input type="hidden" name="ReturnDate" id="calendarReturnDate" value="@Model.InitialDate.ToString("yyyy-MM-dd")" />
+            <div class="mb-3">
+                <label for="calendarEventTitle" class="form-label fw-semibold">Event title</label>
+                <input type="text" class="form-control" name="Title" id="calendarEventTitle" maxlength="120" required
+                       placeholder="e.g. Weekly team meeting" />
+            </div>
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <label for="calendarEventStart" class="form-label fw-semibold">Starts</label>
+                    <input type="datetime-local" class="form-control" name="StartTime" id="calendarEventStart" required />
+                </div>
+                <div class="col-sm-6">
+                    <label for="calendarEventEnd" class="form-label fw-semibold">Ends</label>
+                    <input type="datetime-local" class="form-control" name="EndTime" id="calendarEventEnd" required />
+                </div>
+            </div>
+            <div class="mt-3">
+                <label for="calendarEventNotes" class="form-label fw-semibold">Description / notes</label>
+                <textarea class="form-control" name="Notes" id="calendarEventNotes" rows="3" maxlength="1000"
+                          placeholder="Add a location, agenda, or other details..."></textarea>
+            </div>
+            <div class="calendar-dialog-footer">
+                <button type="button" class="btn btn-light" id="calendarDialogCancel">Close</button>
+                @if (Model.CanManageEvents)
+                {
+                    <button type="button" class="btn btn-outline-danger me-auto" id="calendarDeleteEvent" hidden>Delete</button>
+                    <button type="submit" class="btn btn-brand" id="calendarSaveEvent">Save event</button>
+                }
+            </div>
+        </form>
+    </dialog>
+
+    @if (Model.CanManageEvents)
+    {
+        <form id="calendarDeleteForm" method="post" action="@Url.Action("Delete", "Calendar")" hidden>
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" id="calendarDeleteId" />
+            <input type="hidden" name="returnDate" id="calendarDeleteReturnDate" />
+        </form>
+    }
+</div>
+
+<script>
+    (() => {
+        const root = document.getElementById('taskflowCalendar');
+        if (!root) return;
+
+        const payload = JSON.parse(document.getElementById('calendar-data')?.textContent || '{"events":[],"tasks":[]}');
+        const events = payload.events || [];
+        const tasks = payload.tasks || [];
+        const canManage = root.dataset.canManage === 'true';
+        const today = parseDate(root.dataset.todayDate);
+        let currentDate = parseDate(root.dataset.initialDate);
+        let selectedDate = new Date(currentDate);
+        let currentView = 'month';
+
+        const grid = document.getElementById('calendarGrid');
+        const title = document.getElementById('calendarPeriodTitle');
+        const agendaTitle = document.getElementById('calendarAgendaTitle');
+        const agendaCount = document.getElementById('calendarAgendaCount');
+        const agendaItems = document.getElementById('calendarAgendaItems');
+        const dateJump = document.getElementById('calendarDateJump');
+        const dialog = document.getElementById('calendarEventDialog');
+        const eventForm = document.getElementById('calendarEventForm');
+        const taskUrlTemplate = root.dataset.taskUrlTemplate;
+
+        const fields = {
+            id: document.getElementById('calendarEventId'),
+            title: document.getElementById('calendarEventTitle'),
+            start: document.getElementById('calendarEventStart'),
+            end: document.getElementById('calendarEventEnd'),
+            notes: document.getElementById('calendarEventNotes'),
+            returnDate: document.getElementById('calendarReturnDate')
+        };
+
+        function parseDate(value) {
+            const parts = String(value || '').slice(0, 10).split('-').map(Number);
+            return new Date(parts[0] || 2000, (parts[1] || 1) - 1, parts[2] || 1);
+        }
+
+        function parseDateTime(value) {
+            const [datePart, timePart = '00:00'] = String(value || '').split('T');
+            const date = parseDate(datePart);
+            const time = timePart.split(':').map(Number);
+            date.setHours(time[0] || 0, time[1] || 0, 0, 0);
+            return date;
+        }
+
+        function dayKey(date) {
+            return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+        }
+
+        function pad(value) { return String(value).padStart(2, '0'); }
+        function addDays(date, count) {
+            const result = new Date(date);
+            result.setDate(result.getDate() + count);
+            return result;
+        }
+        function startOfWeek(date) {
+            return addDays(date, -date.getDay());
+        }
+        function sameDay(a, b) { return dayKey(a) === dayKey(b); }
+
+        function formatLongDate(date) {
+            return new Intl.DateTimeFormat('en-US', {
+                weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+            }).format(date);
+        }
+
+        function formatShortDate(date) {
+            return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(date);
+        }
+
+        function formatTime(value) {
+            return new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' })
+                .format(parseDateTime(value));
+        }
+
+        function dateRangeTitle() {
+            if (currentView === 'month') {
+                return new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(currentDate);
+            }
+            if (currentView === 'day') return formatLongDate(currentDate);
+            const start = startOfWeek(currentDate);
+            const end = addDays(start, 6);
+            const first = formatShortDate(start);
+            const last = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(end);
+            return `${first} – ${last}`;
+        }
+
+        function itemsForDate(date) {
+            const key = dayKey(date);
+            const dayEvents = events.filter(item => {
+                const first = String(item.startTime).slice(0, 10);
+                const endValue = String(item.endTime);
+                let lastDate = parseDate(endValue);
+                const endClock = endValue.split('T')[1] || '';
+                if (dayKey(lastDate) !== first && /^00:00(?::00(?:\.\d+)?)?$/.test(endClock)) {
+                    lastDate = addDays(lastDate, -1);
+                }
+                const last = dayKey(lastDate);
+                return key >= first && key <= last;
+            }).map(item => ({ kind: 'event', data: item }));
+            const dayTasks = tasks.filter(item => String(item.dueDate).slice(0, 10) === key)
+                .map(item => ({ kind: 'task', data: item }));
+            return [...dayEvents, ...dayTasks].sort((a, b) => {
+                if (a.kind !== b.kind) return a.kind === 'event' ? -1 : 1;
+                if (a.kind === 'event') return String(a.data.startTime).localeCompare(String(b.data.startTime));
+                return (a.data.priority === 'High' ? 0 : a.data.priority === 'Medium' ? 1 : 2)
+                    - (b.data.priority === 'High' ? 0 : b.data.priority === 'Medium' ? 1 : 2);
+            });
+        }
+
+        function makeItem(item, compact = false) {
+            if (item.kind === 'event') {
+                const event = item.data;
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'calendar-item calendar-event-item' + (compact ? ' compact' : '');
+                const time = document.createElement('span');
+                time.className = 'calendar-item-time';
+                time.textContent = formatTime(event.startTime);
+                const name = document.createElement('span');
+                name.className = 'calendar-item-name';
+                name.textContent = event.title;
+                button.append(time, name);
+                button.title = `${event.title} · ${formatTime(event.startTime)} – ${formatTime(event.endTime)}`;
+                button.addEventListener('click', e => {
+                    e.stopPropagation();
+                    openEventDialog(event);
+                });
+                return button;
+            }
+
+            const task = item.data;
+            const link = document.createElement('a');
+            link.className = 'calendar-item calendar-task-item' + (compact ? ' compact' : '')
+                + (task.status === 'Done' ? ' task-is-done' : '')
+                + ` priority-${String(task.priority || 'Medium').toLowerCase()}`;
+            link.href = taskUrlTemplate.replace(/0$/, String(task.id));
+            link.title = `${task.title} · ${task.priority} priority · ${task.status} · Assigned to: ${task.assignedTo || 'Unassigned'}`;
+            const marker = document.createElement('span');
+            marker.className = 'calendar-task-marker';
+            const name = document.createElement('span');
+            name.className = 'calendar-item-name';
+            name.textContent = task.title;
+            link.append(marker, name);
+            link.addEventListener('click', e => e.stopPropagation());
+            return link;
+        }
+
+        function makeDayCell(date, maxItems = 3, extraClass = '') {
+            const cell = document.createElement('section');
+            cell.className = 'calendar-day-cell' + (sameDay(date, today) ? ' is-today' : '')
+                + (sameDay(date, selectedDate) ? ' is-selected' : '') + (extraClass ? ` ${extraClass}` : '');
+            cell.dataset.date = dayKey(date);
+            const header = document.createElement('button');
+            header.type = 'button';
+            header.className = 'calendar-day-number';
+            header.textContent = String(date.getDate());
+            header.setAttribute('aria-label', formatLongDate(date));
+            header.addEventListener('click', () => selectDate(date));
+            cell.appendChild(header);
+
+            const itemList = document.createElement('div');
+            itemList.className = 'calendar-day-items';
+            const dayItems = itemsForDate(date);
+            dayItems.slice(0, maxItems).forEach(item => itemList.appendChild(makeItem(item, true)));
+            if (dayItems.length > maxItems) {
+                const more = document.createElement('button');
+                more.type = 'button';
+                more.className = 'calendar-more-items';
+                more.textContent = `+${dayItems.length - maxItems} more`;
+                more.addEventListener('click', e => {
+                    e.stopPropagation();
+                    selectDate(date);
+                });
+                itemList.appendChild(more);
+            }
+            cell.appendChild(itemList);
+            cell.addEventListener('click', () => selectDate(date));
+            return cell;
+        }
+
+        function renderMonth() {
+            const weekdays = document.createElement('div');
+            weekdays.className = 'calendar-weekdays';
+            ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(day => {
+                const label = document.createElement('div');
+                label.textContent = day;
+                weekdays.appendChild(label);
+            });
+            grid.appendChild(weekdays);
+
+            const monthStart = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+            const visibleStart = startOfWeek(monthStart);
+            const monthGrid = document.createElement('div');
+            monthGrid.className = 'calendar-month-grid';
+            for (let i = 0; i < 42; i++) {
+                const date = addDays(visibleStart, i);
+                const cell = makeDayCell(date, 3, date.getMonth() !== currentDate.getMonth() ? 'outside-month' : '');
+                monthGrid.appendChild(cell);
+            }
+            grid.appendChild(monthGrid);
+        }
+
+        function renderWeek() {
+            const weekdays = document.createElement('div');
+            weekdays.className = 'calendar-week-grid';
+            const start = startOfWeek(currentDate);
+            for (let i = 0; i < 7; i++) {
+                const date = addDays(start, i);
+                const column = document.createElement('div');
+                column.className = 'calendar-week-column';
+                const heading = document.createElement('button');
+                heading.type = 'button';
+                heading.className = 'calendar-week-heading' + (sameDay(date, today) ? ' is-today' : '');
+                const weekday = document.createElement('span');
+                weekday.textContent = new Intl.DateTimeFormat('en-US', { weekday: 'short' }).format(date);
+                const number = document.createElement('strong');
+                number.textContent = String(date.getDate());
+                heading.append(weekday, number);
+                heading.addEventListener('click', () => selectDate(date));
+                column.appendChild(heading);
+                const list = document.createElement('div');
+                list.className = 'calendar-week-items';
+                const dayItems = itemsForDate(date);
+                if (!dayItems.length) {
+                    const empty = document.createElement('span');
+                    empty.className = 'calendar-empty-day';
+                    empty.textContent = 'No events';
+                    list.appendChild(empty);
+                } else {
+                    dayItems.forEach(item => list.appendChild(makeItem(item)));
+                }
+                column.appendChild(list);
+                weekdays.appendChild(column);
+            }
+            grid.appendChild(weekdays);
+        }
+
+        function renderDay() {
+            const dayItems = itemsForDate(currentDate);
+            const wrapper = document.createElement('div');
+            wrapper.className = 'calendar-day-view';
+            const dateHeader = document.createElement('div');
+            dateHeader.className = 'calendar-day-view-date';
+            dateHeader.textContent = formatLongDate(currentDate);
+            wrapper.appendChild(dateHeader);
+            if (!dayItems.length) {
+                const empty = document.createElement('div');
+                empty.className = 'calendar-empty-state';
+                empty.textContent = 'Nothing scheduled for this day.';
+                wrapper.appendChild(empty);
+            } else {
+                dayItems.forEach(item => {
+                    const row = document.createElement('div');
+                    row.className = 'calendar-day-view-row';
+                    const time = document.createElement('div');
+                    time.className = 'calendar-day-view-time';
+                    if (item.kind === 'event') {
+                        time.textContent = `${formatTime(item.data.startTime)} – ${formatTime(item.data.endTime)}`;
+                    } else {
+                        time.textContent = 'Due all day';
+                    }
+                    row.append(time, makeItem(item));
+                    wrapper.appendChild(row);
+                });
+            }
+            grid.appendChild(wrapper);
+        }
+
+        function renderAgenda() {
+            const dayItems = itemsForDate(selectedDate);
+            agendaTitle.textContent = formatLongDate(selectedDate);
+            agendaCount.textContent = `${dayItems.length} ${dayItems.length === 1 ? 'item' : 'items'}`;
+            agendaItems.replaceChildren();
+            if (!dayItems.length) {
+                const empty = document.createElement('div');
+                empty.className = 'calendar-agenda-empty';
+                empty.textContent = 'No tasks or events scheduled. Enjoy the breathing room.';
+                agendaItems.appendChild(empty);
+                return;
+            }
+            dayItems.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'calendar-agenda-row';
+                const time = document.createElement('span');
+                time.className = 'calendar-agenda-time';
+                if (item.kind === 'event') {
+                    time.textContent = `${formatTime(item.data.startTime)} – ${formatTime(item.data.endTime)}`;
+                } else {
+                    time.textContent = 'Task deadline';
+                }
+                const content = makeItem(item);
+                row.append(time, content);
+                agendaItems.appendChild(row);
+            });
+        }
+
+        function render() {
+            title.textContent = dateRangeTitle();
+            grid.replaceChildren();
+            grid.dataset.view = currentView;
+            if (currentView === 'month') renderMonth();
+            else if (currentView === 'week') renderWeek();
+            else renderDay();
+            renderAgenda();
+            dateJump.value = dayKey(currentDate);
+            document.querySelectorAll('[data-calendar-view]').forEach(button => {
+                const active = button.dataset.calendarView === currentView;
+                button.classList.toggle('active', active);
+                button.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+        }
+
+        function selectDate(date) {
+            selectedDate = new Date(date);
+            render();
+        }
+
+        function movePeriod(direction) {
+            if (currentView === 'month') currentDate.setMonth(currentDate.getMonth() + direction);
+            else currentDate = addDays(currentDate, currentView === 'week' ? direction * 7 : direction);
+            selectedDate = new Date(currentDate);
+            render();
+        }
+
+        function toDateTimeInput(value) {
+            const date = parseDateTime(value);
+            return `${dayKey(date)}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+        }
+
+        function openEventDialog(event = null) {
+            if (!dialog || !eventForm) return;
+            eventForm.reset();
+            fields.id.value = event ? event.id : 0;
+            fields.title.value = event ? event.title : '';
+            fields.start.value = event ? toDateTimeInput(event.startTime) : `${dayKey(selectedDate)}T09:00`;
+            fields.end.value = event ? toDateTimeInput(event.endTime) : `${dayKey(selectedDate)}T10:00`;
+            fields.notes.value = event ? (event.notes || '') : '';
+            fields.returnDate.value = dayKey(selectedDate);
+
+            document.getElementById('calendarDialogTitle').textContent = event
+                ? (canManage ? 'Edit event' : 'Event details') : 'Add an event';
+            [fields.title, fields.start, fields.end, fields.notes].forEach(field => {
+                field.readOnly = !canManage;
+            });
+            const saveButton = document.getElementById('calendarSaveEvent');
+            const deleteButton = document.getElementById('calendarDeleteEvent');
+            if (saveButton) saveButton.hidden = !canManage;
+            if (deleteButton) deleteButton.hidden = !(canManage && event);
+            if (deleteButton) deleteButton.onclick = () => deleteEvent(event);
+            dialog.showModal();
+        }
+
+        function deleteEvent(event) {
+            if (!event || !canManage) return;
+            if (!window.confirm(`Delete “${event.title}” from the calendar?`)) return;
+            const form = document.getElementById('calendarDeleteForm');
+            document.getElementById('calendarDeleteId').value = event.id;
+            document.getElementById('calendarDeleteReturnDate').value = dayKey(selectedDate);
+            form.requestSubmit();
+        }
+
+        document.getElementById('calendarPrev').addEventListener('click', () => movePeriod(-1));
+        document.getElementById('calendarNext').addEventListener('click', () => movePeriod(1));
+        document.getElementById('calendarToday').addEventListener('click', () => {
+            currentDate = new Date(today);
+            selectedDate = new Date(today);
+            render();
+        });
+        dateJump.addEventListener('change', () => {
+            if (!dateJump.value) return;
+            currentDate = parseDate(dateJump.value);
+            selectedDate = new Date(currentDate);
+            render();
+        });
+        document.querySelectorAll('[data-calendar-view]').forEach(button => {
+            button.addEventListener('click', () => {
+                currentView = button.dataset.calendarView;
+                render();
+            });
+        });
+
+        const addButton = document.getElementById('calendarAddEvent');
+        if (addButton) addButton.addEventListener('click', () => openEventDialog());
+        document.getElementById('calendarDialogClose')?.addEventListener('click', () => dialog.close());
+        document.getElementById('calendarDialogCancel')?.addEventListener('click', () => dialog.close());
+        dialog?.addEventListener('click', event => {
+            if (event.target === dialog) dialog.close();
+        });
+        eventForm?.addEventListener('submit', event => {
+            if (fields.end.value <= fields.start.value) {
+                event.preventDefault();
+                fields.end.setCustomValidity('The end time must be later than the start time.');
+                fields.end.reportValidity();
+                fields.end.addEventListener('input', () => fields.end.setCustomValidity(''), { once: true });
+            }
+        });
+
+        render();
+    })();
+</script>
