@@ -1,12 +1,22 @@
 ﻿@using Microsoft.AspNetCore.Identity
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
+@{
+    var rv = ViewContext.RouteData.Values;
+    var ctrl = rv["controller"]?.ToString();
+    var page = rv["page"]?.ToString() ?? "";
+
+    string ProfileActive() =>
+        string.Equals(ctrl, "Profile", StringComparison.OrdinalIgnoreCase) ? "active" : "";
+    string PageActive(string p) =>
+        string.Equals(page, p, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
 
 <ul class="navbar-nav">
     @if (SignInManager.IsSignedIn(User))
     {
         <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle text-dark d-flex align-items-center gap-2" href="#" id="profileMenu" role="button"
+            <a class="nav-link dropdown-toggle text-dark d-flex align-items-center gap-2 @ProfileActive()" href="#" id="profileMenu" role="button"
                data-bs-toggle="dropdown" aria-expanded="false">
                 @await Component.InvokeAsync("Avatar", new { userId = UserManager.GetUserId(User), name = User.Identity?.Name, size = "xs" })
                 Profile
@@ -26,10 +36,10 @@
     else
     {
         <li class="nav-item">
-            <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register"><i class="bi bi-person-plus "></i>Register</a>
+            <a class="nav-link text-dark @PageActive("/Account/Register")" asp-area="Identity" asp-page="/Account/Register"><i class="bi bi-person-plus "></i>Register</a>
         </li>
         <li class="nav-item">
-            <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login"><i class="bi bi-box-arrow-in-right "></i>Login</a>
+            <a class="nav-link text-dark @PageActive("/Account/Login")" asp-area="Identity" asp-page="/Account/Login"><i class="bi bi-box-arrow-in-right "></i>Login</a>
         </li>
     }
 </ul>

@@ -41,17 +41,110 @@
                   data-counting="@(Model.IsCounting ? "1" : "0")">0h 0m</span>
         </div>
 
-        <div class="d-flex gap-2 mt-3">
-            <button type="button" class="btn btn-brand flex-fill"
-                    data-bs-toggle="modal" data-bs-target="#statusModal"
-                    disabled="@Model.ClockedIn">
-                <i class="bi bi-box-arrow-in-right me-1"></i>Clock in
-            </button>
+        
+            // Which mini illustration to show: the current status, or "Offline" when clocked out
+            var art = Model.ClockedIn ? Model.Status : "Offline";
+            var artLabel = art switch
+            {
+                "Working" => "Heads down",
+                "Break" => "Recharging",
+                "Lunch" => "Fuel up",
+                "Team meeting" => "In a meeting",
+                "Training" => "Learning time",
+                "Other" => "Something else",
+                _ => "Off the clock"
+            };
+            var artClass = "art-" + art.ToLower().Replace(" ", "-");
+        
 
-            <form asp-controller="Clock" asp-action="ClockOut" method="post" class="flex-fill"
-                  onsubmit="return confirm('Clock out now?');">
-                <button type="submit" class="btn btn-soft w-100" disabled="@(!Model.ClockedIn)"><i class="bi bi-box-arrow-right me-1"></i>Clock out</button>
-            </form>
+        <div class="clock-actions mt-3">
+            <div class="clock-actions-col">
+                <button type="button" class="btn btn-brand w-100"
+                        data-bs-toggle="modal" data-bs-target="#statusModal"
+                        disabled="@Model.ClockedIn">
+                    <i class="bi bi-box-arrow-in-right me-1"></i>Clock in
+                </button>
+
+                <button type="button" class="btn btn-soft w-100"
+                        data-bs-toggle="modal" data-bs-target="#statusModal"
+                        disabled="@(!Model.ClockedIn)">
+                    <i class="bi bi-arrow-left-right me-1"></i>Change status
+                </button>
+            </div>
+
+            <div class="clock-actions-col">
+                <form asp-controller="Clock" asp-action="ClockOut" method="post"
+                      onsubmit="return confirm('Clock out now?');">
+                    <button type="submit" class="btn btn-soft w-100" disabled="@(!Model.ClockedIn)"><i class="bi bi-box-arrow-right me-1"></i>Clock out</button>
+                </form>
+
+                <div class="status-art @artClass" aria-hidden="true">
+                    @switch (art)
+                    {
+                        case "Working":
+                            <svg viewBox="0 0 64 64" focusable="false">
+                                <rect x="12" y="13" width="40" height="29" rx="4" fill="#fff" stroke="#256336" stroke-width="3" />
+                                <path d="M19 22h14M19 28h22M19 34h9" stroke="#2F7D43" stroke-width="3" stroke-linecap="round" />
+                                <rect class="sa-blink" x="32" y="31" width="3" height="6" rx="1" fill="#256336" />
+                                <rect x="6" y="46" width="52" height="6" rx="3" fill="#256336" />
+                            </svg>
+                            break;
+                        case "Break":
+                            <svg viewBox="0 0 64 64" focusable="false">
+                                <path class="sa-steam" d="M22 22c-4-4 3-6-1-11" fill="none" stroke="#B98A1E" stroke-width="2.5" stroke-linecap="round" />
+                                <path class="sa-steam" style="animation-delay:.5s" d="M31 22c-4-4 3-6-1-11" fill="none" stroke="#B98A1E" stroke-width="2.5" stroke-linecap="round" />
+                                <path class="sa-steam" style="animation-delay:1s" d="M40 22c-4-4 3-6-1-11" fill="none" stroke="#B98A1E" stroke-width="2.5" stroke-linecap="round" />
+                                <path d="M15 28h31v10a12 12 0 0 1-12 12h-7a12 12 0 0 1-12-12z" fill="#FCE9B8" stroke="#6B4E0A" stroke-width="3" stroke-linejoin="round" />
+                                <path d="M46 31h3a5 5 0 0 1 0 10h-4" fill="none" stroke="#6B4E0A" stroke-width="3" stroke-linecap="round" />
+                                <path d="M10 56h42" stroke="#6B4E0A" stroke-width="3" stroke-linecap="round" />
+                            </svg>
+                            break;
+                        case "Lunch":
+                            <svg viewBox="0 0 64 64" focusable="false">
+                                <circle cx="32" cy="34" r="16" fill="#fff" stroke="#6B4E0A" stroke-width="3" />
+                                <circle cx="32" cy="34" r="9" fill="#FCE9B8" stroke="#B98A1E" stroke-width="2" />
+                                <path d="M7 14v9a4 4 0 0 0 4 4v23M15 14v9a4 4 0 0 1-4 4M11 14v13" fill="none" stroke="#6B4E0A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                                <path d="M57 50V14c-5 3-6 10-6 17h6" fill="none" stroke="#6B4E0A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            break;
+                        case "Team meeting":
+                            <svg viewBox="0 0 64 64" focusable="false">
+                                <circle cx="13" cy="28" r="6" fill="#8DB4DD" />
+                                <path d="M2 52c0-9 5-15 11-15s11 6 11 15z" fill="#8DB4DD" />
+                                <circle cx="51" cy="28" r="6" fill="#8DB4DD" />
+                                <path d="M40 52c0-9 5-15 11-15s11 6 11 15z" fill="#8DB4DD" />
+                                <circle cx="32" cy="22" r="8" fill="#1B4B7A" stroke="#fff" stroke-width="2.5" />
+                                <path d="M17 54c0-11 7-18 15-18s15 7 15 18z" fill="#1B4B7A" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" />
+                            </svg>
+                            break;
+                        case "Training":
+                            <svg viewBox="0 0 64 64" focusable="false">
+                                <path d="M16 34v10c0 5 7 9 16 9s16-4 16-9V34L32 42z" fill="#CFE3F7" stroke="#1B4B7A" stroke-width="3" stroke-linejoin="round" />
+                                <path d="M32 12 58 25 32 38 6 25z" fill="#1B4B7A" stroke="#1B4B7A" stroke-width="3" stroke-linejoin="round" />
+                                <path d="M55 28v15" stroke="#1B4B7A" stroke-width="3" stroke-linecap="round" />
+                                <circle cx="55" cy="46" r="3.5" fill="#1B4B7A" />
+                            </svg>
+                            break;
+                        case "Other":
+                            <svg viewBox="0 0 64 64" focusable="false">
+                                <path d="M14 12h36a6 6 0 0 1 6 6v22a6 6 0 0 1-6 6H31l-11 10V46h-6a6 6 0 0 1-6-6V18a6 6 0 0 1 6-6z" fill="#C2E9BF" stroke="#1E3A26" stroke-width="3" stroke-linejoin="round" />
+                                <circle class="sa-dot" cx="21" cy="29" r="3.5" fill="#1E3A26" />
+                                <circle class="sa-dot" style="animation-delay:.2s" cx="32" cy="29" r="3.5" fill="#1E3A26" />
+                                <circle class="sa-dot" style="animation-delay:.4s" cx="43" cy="29" r="3.5" fill="#1E3A26" />
+                            </svg>
+                            break;
+                        default:
+                            <svg viewBox="0 0 64 64" focusable="false">
+                                <path d="M30 12a22 22 0 1 0 22 30A18 18 0 0 1 30 12z" fill="#D5DDD6" stroke="#5B7360" stroke-width="3" stroke-linejoin="round" />
+                                <circle class="sa-twinkle" cx="46" cy="14" r="2" fill="#5B7360" />
+                                <circle class="sa-twinkle" style="animation-delay:.8s" cx="55" cy="26" r="1.6" fill="#5B7360" />
+                                <path class="sa-zzz" d="M48 36h8l-8 9h8" fill="none" stroke="#5B7360" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            break;
+                    }
+                    <span class="status-art-label">@artLabel</span>
+                </div>
+            </div>
         </div>
 
         <div class="modal fade" id="statusModal" tabindex="-1" aria-hidden="true">

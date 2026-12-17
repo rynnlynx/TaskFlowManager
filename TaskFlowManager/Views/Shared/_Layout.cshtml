@@ -3,9 +3,10 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - TaskFlowManager</title>
+    <title>@ViewData["Title"] - Agereium</title>
     <script type="importmap"></script>
-    <link rel="icon" type="image/svg+xml" href="~/images/favicon.svg" />
+    <link rel="icon" type="image/png" href="~/images/favicon.png" />
+    <link rel="icon" href="~/favicon.ico" sizes="any" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -13,11 +14,27 @@
     <link rel="stylesheet" href="~/TaskFlowManager.styles.css" asp-append-version="true" />
 </head>
 <body>
+    @{
+        var routeValues = ViewContext.RouteData.Values;
+        var currentController = routeValues["controller"]?.ToString();
+        var currentAction = routeValues["action"]?.ToString();
+
+        // Returns "active" when the current page belongs to one of the given controllers.
+        string NavActive(params string[] controllers) =>
+            controllers.Any(c => string.Equals(c, currentController, StringComparison.OrdinalIgnoreCase)) ? "active" : "";
+
+        // Home only counts as active on its Index page (not on Privacy).
+        string HomeActive() =>
+            string.Equals(currentController, "Home", StringComparison.OrdinalIgnoreCase)
+            && string.Equals(currentAction, "Index", StringComparison.OrdinalIgnoreCase) ? "active" : "";
+
+        string? AriaCurrent(string cls) => cls == "active" ? "page" : null;
+    }
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
                 <a class="navbar-brand d-flex align-items-center gap-2" asp-area="" asp-controller="Home" asp-action="Index">
-                    <img src="~/images/logo.svg" alt="" class="brand-logo" />AGEREIUM
+                    <img src="~/images/logo.png" alt="" class="brand-logo" />Agereium
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
@@ -26,18 +43,18 @@
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index"><i class="bi bi-house-door "></i>Home</a>
+                            <a class="nav-link text-dark @HomeActive()" aria-current="@AriaCurrent(HomeActive())" asp-area="" asp-controller="Home" asp-action="Index"><i class="bi bi-house-door "></i>Home</a>
                         </li>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Calendar" asp-action="Index"><i class="bi bi-calendar3 "></i>Calendar</a>
+                                <a class="nav-link text-dark @NavActive("Calendar")" aria-current="@AriaCurrent(NavActive("Calendar"))" asp-controller="Calendar" asp-action="Index"><i class="bi bi-calendar3 "></i>Calendar</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Tasks" asp-action="Index"><i class="bi bi-check2-square "></i>Tasks</a>
+                                <a class="nav-link text-dark @NavActive("Tasks", "TaskDetails")" aria-current="@AriaCurrent(NavActive("Tasks", "TaskDetails"))" asp-controller="Tasks" asp-action="Index"><i class="bi bi-check2-square "></i>Tasks</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Updates" asp-action="Index"><i class="bi bi-megaphone "></i>Updates</a>
+                                <a class="nav-link text-dark @NavActive("Updates")" aria-current="@AriaCurrent(NavActive("Updates"))" asp-controller="Updates" asp-action="Index"><i class="bi bi-megaphone "></i>Updates</a>
                             </li>
                            
                         }
@@ -45,10 +62,10 @@
                         @if (User.IsInRole("Owner") || User.IsInRole("CoOwner") || User.IsInRole("Manager") || User.IsInRole("Supervisor"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Team" asp-action="Index"><i class="bi bi-people "></i>Team</a>
+                                <a class="nav-link text-dark @NavActive("Team")" aria-current="@AriaCurrent(NavActive("Team"))" asp-controller="Team" asp-action="Index"><i class="bi bi-people "></i>Team</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Timesheet" asp-action="Index"><i class="bi bi-clock-history "></i>Timesheet</a>
+                                <a class="nav-link text-dark @NavActive("Timesheet")" aria-current="@AriaCurrent(NavActive("Timesheet"))" asp-controller="Timesheet" asp-action="Index"><i class="bi bi-clock-history "></i>Timesheet</a>
                             </li>
                         }
 
