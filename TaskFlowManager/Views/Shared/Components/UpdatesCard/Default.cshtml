@@ -17,7 +17,10 @@
         {
             <div class="update-mini">
                 <div class="fw-semibold">@u.Title</div>
-                <div class="small text-muted">@u.AuthorName (@u.AuthorRoleDisplay) &middot; @u.PostedText</div>
+                <div class="d-flex align-items-center gap-2 small text-muted">
+                    @await Component.InvokeAsync("Avatar", new { userId = u.AuthorId, name = u.AuthorName, size = "xs" })
+                    <span>@u.AuthorName (@u.AuthorRoleDisplay) &middot; @u.PostedText</span>
+                </div>
                 <div class="update-preview">@u.Preview</div>
             </div>
         }

@@ -18,6 +18,9 @@ public class TaskDetailsViewModel
     public bool IsInvolved { get; set; }
     public bool CanTurnIn { get; set; }
 
+    public string? AssignedToId { get; set; }
+    public string? CreatedById { get; set; }
+
     public List<TaskCommentRow> Comments { get; set; } = new();
     public List<TaskFileRow> Files { get; set; } = new();
 }
@@ -30,6 +33,7 @@ public class TaskCommentRow
     public string PostedText { get; set; } = string.Empty;
     public bool IsSystem { get; set; }
     public bool CanDelete { get; set; }
+    public string AuthorId { get; set; } = string.Empty;
 }
 
 public class TaskFileRow

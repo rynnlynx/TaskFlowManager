@@ -26,6 +26,9 @@ builder.Services.Configure<SecurityStampValidatorOptions>(options =>
 });
 
 builder.Services.AddSingleton<TaskFlowManager.Services.TaskFileStore>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton<TaskFlowManager.Services.ProfilePictureStore>();
+builder.Services.AddScoped<TaskFlowManager.Services.AvatarDirectory>();
 
 var app = builder.Build();
 

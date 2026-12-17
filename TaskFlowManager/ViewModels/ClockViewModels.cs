@@ -20,4 +20,5 @@ public class ClockTeamRow
     public string RoleDisplay { get; set; } = string.Empty;
     public string Status { get; set; } = "Offline";
     public string Since { get; set; } = string.Empty;
+    public string UserId { get; set; } = string.Empty;
 }

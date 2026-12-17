@@ -74,6 +74,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             e.Property(u => u.Salary).HasPrecision(18, 2);
             e.Property(u => u.Address).HasMaxLength(250);
             e.Property(u => u.EmploymentStatus).HasMaxLength(20).HasDefaultValue("Active");
+            e.Property(u => u.ProfilePicture).HasMaxLength(64);
         });
     }
 }

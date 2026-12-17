@@ -92,7 +92,13 @@
                 <div class="comment @(c.IsSystem ? "comment-system" : "")">
                     <div class="d-flex justify-content-between gap-2">
                         <div class="small">
-                            @if (!c.IsSystem) { <span class="fw-semibold">@c.AuthorName</span> }
+                            @if (!c.IsSystem)
+                            {
+                                <span class="pfp-row">
+                                    @await Component.InvokeAsync("Avatar", new { userId = c.AuthorId, name = c.AuthorName, size = "sm" })
+                                    <span class="fw-semibold">@c.AuthorName</span>
+                                </span>
+                            }
                             <span class="text-muted">@(c.IsSystem ? "" : "· ")@c.PostedText</span>
                         </div>
                         @if (c.CanDelete)
@@ -162,11 +168,17 @@
             </div>
             <div class="detail-row">
                 <span class="detail-label">Assigned to</span>
-                <span>@Model.AssignedTo</span>
+                <span class="pfp-row">
+                    @await Component.InvokeAsync("Avatar", new { userId = Model.AssignedToId, name = Model.AssignedTo, size = "xs" })
+                    <span>@Model.AssignedTo</span>
+                </span>
             </div>
             <div class="detail-row">
                 <span class="detail-label">Created by</span>
-                <span>@Model.CreatedBy</span>
+                <span class="pfp-row">
+                    @await Component.InvokeAsync("Avatar", new { userId = Model.CreatedById, name = Model.CreatedBy, size = "xs" })
+                    <span>@Model.CreatedBy</span>
+                </span>
             </div>
         </div>
 

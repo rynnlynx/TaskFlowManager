@@ -20,15 +20,19 @@ public class ProfileController : Controller
     private readonly ApplicationDbContext _db;
     private readonly TaskFileStore _files;
 
+    private readonly ProfilePictureStore _pictures;
+
     public ProfileController(UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
         ApplicationDbContext db,
-        TaskFileStore files)
+        TaskFileStore files,
+        ProfilePictureStore pictures)
     {
         _userManager = userManager;
         _signInManager = signInManager;
         _db = db;
         _files = files;
+        _pictures = pictures;
     }
 
     private async Task<string> TopRoleAsync(ApplicationUser user)
@@ -152,7 +156,9 @@ public class ProfileController : Controller
             Address = me.Address,
             HideBirthday = me.HideBirthday,
             HidePhone = me.HidePhone,
-            HideAddress = me.HideAddress
+            HideAddress = me.HideAddress,
+            Id = me.Id,
+            HasPicture = me.ProfilePicture != null,
         });
     }
 
@@ -163,6 +169,8 @@ public class ProfileController : Controller
         if (me == null) return Challenge();
 
         vm.Email = me.Email;
+        vm.Id = me.Id;
+        vm.HasPicture = me.ProfilePicture != null;
         var today = ManilaTime.ToManila(DateTime.UtcNow).Date;
         if (vm.Birthday.HasValue && (vm.Birthday.Value.Date > today || vm.Birthday.Value.Year < 1900))
             ModelState.AddModelError(nameof(vm.Birthday), "Enter a valid birthday.");
@@ -184,6 +192,75 @@ public class ProfileController : Controller
         }
 
         TempData["Message"] = "Profile saved.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    // ---------- Profile picture ----------
+    // Served only to logged-in people in the same business
+    [HttpGet]
+    public async Task<IActionResult> Photo(string id)
+    {
+        var (me, person) = await LoadAsync(id);
+        if (me == null) return Challenge();
+        if (person?.ProfilePicture == null) return NotFound();
+
+        var stream = _pictures.Open(person.ProfilePicture);
+        if (stream == null) return NotFound();
+
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        Response.Headers["Cache-Control"] = "private, max-age=86400";   // the ?v= in the link changes when the photo does
+        return File(stream, ProfilePictureStore.ContentTypeFor(person.ProfilePicture));
+    }
+
+    [HttpPost]
+    [RequestSizeLimit(4_000_000)]
+    public async Task<IActionResult> UploadPicture(IFormFile? picture)
+    {
+        var me = await _userManager.GetUserAsync(User);
+        if (me == null) return Challenge();
+
+        if (picture == null || picture.Length == 0)
+        {
+            TempData["PhotoError"] = "Choose a photo first.";
+            return RedirectToAction(nameof(Edit));
+        }
+        if (picture.Length > ProfilePictureStore.MaxBytes)
+        {
+            TempData["PhotoError"] = "That photo is larger than 2 MB.";
+            return RedirectToAction(nameof(Edit));
+        }
+
+        var stored = await _pictures.SaveAsync(picture);
+        if (stored == null)
+        {
+            TempData["PhotoError"] = "Use a PNG or JPG image.";
+            return RedirectToAction(nameof(Edit));
+        }
+
+        var old = me.ProfilePicture;
+        me.ProfilePicture = stored;
+        await _userManager.UpdateAsync(me);
+        if (old != null) _pictures.Delete(old);
+
+        TempData["Message"] = "Profile picture updated.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> RemovePicture()
+    {
+        var me = await _userManager.GetUserAsync(User);
+        if (me == null) return Challenge();
+
+        var old = me.ProfilePicture;
+        if (old != null)
+        {
+            me.ProfilePicture = null;
+            await _userManager.UpdateAsync(me);
+            _pictures.Delete(old);
+        }
+
+        TempData["Message"] = "Profile picture removed.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -323,6 +400,7 @@ public class ProfileController : Controller
         }
 
         var id = me.Id;
+        var pictureFile = me.ProfilePicture;
         int? businessId = me.BusinessId;
         bool deleteBusiness = model.IsOwner && businessId != null;   // sole member, so the business goes too
         var storedFiles = new List<string>();
@@ -374,6 +452,11 @@ public class ProfileController : Controller
         foreach (var stored in storedFiles)
         {
             try { _files.Delete(stored); } catch { /* a leftover file isn't worth failing over */ }
+        }
+
+        if (pictureFile != null)
+        {
+            try { _pictures.Delete(pictureFile); } catch { /* a leftover file isn't worth failing over */ }
         }
 
         await _signInManager.SignOutAsync();

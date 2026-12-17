@@ -55,6 +55,7 @@ else
                 }
             </div>
             <div class="update-meta">
+                @await Component.InvokeAsync("Avatar", new { userId = u.AuthorId, name = u.AuthorName, size = "sm" })
                 <span class="role-badge role-@u.AuthorRole.ToLower()">@u.AuthorRoleDisplay</span>
                 <span>@u.AuthorName</span>
                 <span>&middot; @u.PostedText</span>

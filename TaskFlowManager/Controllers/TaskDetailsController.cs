@@ -103,11 +103,14 @@ public class TaskDetailsController : Controller
             CanManage = c.Manage,
             CanChangeStatus = c.ChangeStatus,
             IsInvolved = c.Involved,
+            AssignedToId = t.AssignedToId,
+            CreatedById = t.CreatedById,
             CanTurnIn = c.ChangeStatus && t.Status != TaskOptions.Done,
             Comments = comments.Select(x => new TaskCommentRow
             {
                 Id = x.Id,
                 AuthorName = x.Author?.FullName ?? "",
+                AuthorId = x.AuthorId,
                 Body = x.Body,
                 PostedText = ManilaTime.ToManila(x.CreatedAtUtc).ToString("MMM d, h:mm tt"),
                 IsSystem = x.IsSystem,

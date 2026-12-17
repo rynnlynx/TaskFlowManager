@@ -50,8 +50,10 @@
                     var initial = string.IsNullOrEmpty(m.FullName) ? "?" : m.FullName.Substring(0, 1).ToUpper();
                     <tr class="row-link" data-href="@Url.Action("Index", "Profile", new { id = m.Id })">
                         <td>
-                            <span class="avatar">@initial</span>
-                            <a asp-controller="Profile" asp-action="Index" asp-route-id="@m.Id" class="task-link fw-semibold">@m.FullName</a>
+                            <span class="pfp-row">
+                                @await Component.InvokeAsync("Avatar", new { userId = m.Id, name = m.FullName, size = "md" })
+                                <a asp-controller="Profile" asp-action="Index" asp-route-id="@m.Id" class="task-link fw-semibold">@m.FullName</a>
+                            </span>
                         </td>
                         <td>@m.Email</td>
                         <td><span class="role-badge role-@m.Role.ToLower()">@m.RoleDisplay</span></td>

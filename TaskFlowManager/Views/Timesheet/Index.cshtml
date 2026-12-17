@@ -39,7 +39,12 @@
                     @foreach (var p in Model.Live)
                     {
                         <tr>
-                            <td>@p.Name</td>
+                            <td>
+                                <span class="pfp-row">
+                                    @await Component.InvokeAsync("Avatar", new { userId = p.UserId, name = p.Name, size = "sm" })
+                                    <span>@p.Name</span>
+                                </span>
+                            </td>
                             <td><span class="role-badge role-@p.Role.ToLower()">@p.RoleDisplay</span></td>
                             <td><span class="status-pill st-@p.Status.ToLower().Replace(" ", "-")">@p.Status</span></td>
                             <td>@(p.Since == "" ? "-" : p.Since)</td>
@@ -93,7 +98,10 @@
                     {
                         <tr>
                             <td>
-                                @e.Name
+                                <span class="pfp-row">
+                                    @await Component.InvokeAsync("Avatar", new { userId = e.UserId, name = e.Name, size = "sm" })
+                                    <span>@e.Name</span>
+                                </span>
                                 <span class="role-badge role-@e.Role.ToLower() ms-1">@e.RoleDisplay</span>
                             </td>
                             <td><span class="status-pill st-@e.Status.ToLower().Replace(" ", "-")">@e.Status</span></td>

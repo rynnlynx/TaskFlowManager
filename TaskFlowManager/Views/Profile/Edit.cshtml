@@ -9,6 +9,35 @@
 <p class="page-sub">Fields marked private are visible only to you.</p>
 
 <div class="app-card" style="max-width:640px;">
+    <h5 class="profile-section-title">Profile picture</h5>
+
+    @if (TempData["PhotoError"] is string photoError)
+    {
+        <div class="alert alert-danger py-2" role="alert">@photoError</div>
+    }
+
+    <div class="d-flex align-items-center gap-3 flex-wrap">
+        @await Component.InvokeAsync("Avatar", new { userId = Model.Id, name = Model.FullName, size = "xl" })
+        <div>
+            <form asp-action="UploadPicture" method="post" enctype="multipart/form-data" class="d-flex gap-2 flex-wrap">
+                <input type="file" name="picture" accept="image/png,image/jpeg"
+                       class="form-control form-control-sm" style="max-width:260px" aria-label="Choose a photo" />
+                <button type="submit" class="btn btn-brand btn-sm">Upload</button>
+            </form>
+            <div class="form-text">PNG or JPG, up to 2 MB. Everyone in your business can see it.</div>
+
+            @if (Model.HasPicture)
+            {
+                <form asp-action="RemovePicture" method="post" class="mt-2"
+                      onsubmit="return confirm('Remove your profile picture?');">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Remove picture</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="app-card" style="max-width:640px;">
     <form asp-action="Edit" method="post">
         <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
 
