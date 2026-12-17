@@ -80,7 +80,8 @@ public class RegisterModel : PageModel
         {
             UserName = Input.Email,
             Email = Input.Email,
-            FullName = Input.FullName
+            FullName = Input.FullName,
+            DateJoinedUtc = DateTime.UtcNow
         };
 
         if (isOwner)

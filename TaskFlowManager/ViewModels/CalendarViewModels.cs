@@ -4,6 +4,9 @@ namespace TaskFlowManager.ViewModels;
 
 public class CalendarCardViewModel
 {
+    // "compact" = small month view on the Home page, "full" = big calendar on the Calendar page
+    public string Mode { get; set; } = "compact";
+    public bool IsCompact => Mode != "full";
     public DateTime Today { get; set; }
     public DateTime InitialDate { get; set; }
     public bool CanManageEvents { get; set; }
@@ -47,4 +50,15 @@ public class CalendarEventFormViewModel
     public string? Notes { get; set; }
 
     public DateTime ReturnDate { get; set; } = DateTime.Today;
+
+    // Where to go after saving: "Home" or "Calendar"
+    public string ReturnTo { get; set; } = "Home";
+}
+
+public class CalendarPageViewModel
+{
+    public bool HasBusiness { get; set; } = true;
+    public bool CanManageEvents { get; set; }
+    public DateTime Today { get; set; }
+    public List<CalendarEventItemViewModel> Upcoming { get; set; } = new();
 }

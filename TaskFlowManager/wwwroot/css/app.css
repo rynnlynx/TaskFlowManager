@@ -1058,3 +1058,251 @@ body {
     font-size: .7rem;
     font-weight: 700;
 }
+
+/* ---------- Compact calendar (Home page) ---------- */
+.calendar-card.is-compact {
+    padding: 16px 18px;
+}
+
+    .calendar-card.is-compact .calendar-toolbar {
+        gap: 8px;
+    }
+
+    .calendar-card.is-compact .calendar-toolbar-main {
+        gap: 14px;
+    }
+
+    .calendar-card.is-compact .calendar-title-wrap {
+        min-width: 0;
+    }
+
+    .calendar-card.is-compact .calendar-legend {
+        margin: 8px 0 2px;
+        font-size: .7rem;
+        gap: 12px;
+    }
+
+    .calendar-card.is-compact .calendar-weekdays > div {
+        padding: 5px 2px;
+        font-size: .68rem;
+    }
+
+    .calendar-card.is-compact .calendar-day-cell {
+        min-height: 46px;
+        padding: 3px 5px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .calendar-card.is-compact .calendar-day-number {
+        width: 22px;
+        height: 22px;
+        font-size: .74rem;
+    }
+
+.calendar-open-link {
+    color: var(--brand);
+    font-size: .76rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+    .calendar-open-link:hover {
+        text-decoration: underline;
+    }
+
+.calendar-dots {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px;
+    margin-top: 2px;
+    min-height: 8px;
+}
+
+.calendar-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.dot-event {
+    background: #477CC4;
+}
+
+.dot-task {
+    background: #C18B32;
+}
+
+.dot-high {
+    background: #C75A4E;
+}
+
+.dot-done {
+    background: #8EAA91;
+}
+
+.calendar-dots-more {
+    font-size: .62rem;
+    font-weight: 700;
+    color: var(--muted);
+    line-height: 1;
+}
+
+/* ---------- Full calendar (Calendar page) ---------- */
+.calendar-card.is-full .calendar-day-cell {
+    min-height: 112px;
+}
+
+.calendar-card.is-full .calendar-item {
+    font-size: .74rem;
+}
+
+.calendar-card.is-full .calendar-week-column {
+    min-height: 360px;
+}
+
+/* ---------- Upcoming events list ---------- */
+.upcoming-card {
+    padding: 22px;
+}
+
+.upcoming-list {
+    max-height: 640px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.upcoming-day {
+    margin: 14px 0 6px;
+    color: #829583;
+    font-size: .64rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+    .upcoming-day:first-child {
+        margin-top: 0;
+    }
+
+    .upcoming-day.is-today {
+        color: var(--brand);
+    }
+
+.upcoming-item {
+    display: flex;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #F0F4EF;
+}
+
+    .upcoming-item:last-child {
+        border-bottom: 0;
+    }
+
+.upcoming-date {
+    flex: 0 0 44px;
+    height: 48px;
+    border-radius: 10px;
+    background: #E7F0FC;
+    color: #28558B;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.1;
+}
+
+    .upcoming-date span {
+        font-size: .6rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+    }
+
+    .upcoming-date strong {
+        font-size: 1.05rem;
+    }
+
+.upcoming-body {
+    min-width: 0;
+    flex: 1;
+}
+
+.upcoming-title {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.upcoming-time {
+    color: var(--muted);
+    font-size: .78rem;
+}
+
+.upcoming-notes {
+    margin-top: 3px;
+    color: #6B7F6E;
+    font-size: .78rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+.upcoming-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+    .upcoming-actions form {
+        margin: 0;
+    }
+
+@media (max-width: 1100px) {
+    .calendar-card.is-full .calendar-day-cell {
+        min-height: 87px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .calendar-card.is-full .calendar-day-cell {
+        min-height: 77px;
+    }
+
+    .calendar-card.is-full .calendar-week-column {
+        min-height: 210px;
+    }
+
+    .upcoming-list {
+        max-height: none;
+    }
+}
+
+/* ---------- Account settings ---------- */
+.settings-title {
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.danger-zone {
+    border: 1px solid #F1C9C4;
+}
+
+.navbar .dropdown-menu {
+    border-radius: 10px;
+    border-color: #E4EDE2;
+    box-shadow: 0 8px 24px rgba(47, 125, 67, .12);
+}
+
+.navbar .dropdown-item {
+    font-weight: 500;
+}
+
+    .navbar .dropdown-item:active {
+        background: var(--brand);
+    }

@@ -78,3 +78,44 @@ public class WorkEditViewModel
     [ValidateNever]
     public List<string> Statuses { get; set; } = new();
 }
+
+public class ChangePasswordViewModel
+{
+    [Required(ErrorMessage = "Enter your current password."), DataType(DataType.Password)]
+    [Display(Name = "Current password")]
+    public string CurrentPassword { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Enter a new password.")]
+    [StringLength(100, MinimumLength = 8, ErrorMessage = "The new password must be at least 8 characters.")]
+    [DataType(DataType.Password), Display(Name = "New password")]
+    public string NewPassword { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Confirm your new password.")]
+    [DataType(DataType.Password), Display(Name = "Confirm new password")]
+    [Compare(nameof(NewPassword), ErrorMessage = "The new password and confirmation do not match.")]
+    public string ConfirmPassword { get; set; } = string.Empty;
+}
+
+public class DeleteAccountViewModel
+{
+    [Required(ErrorMessage = "Enter your password to confirm."), DataType(DataType.Password)]
+    public string Password { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Type DELETE to confirm.")]
+    [Display(Name = "Confirmation")]
+    public string ConfirmText { get; set; } = string.Empty;
+}
+
+public class AccountSettingsViewModel
+{
+    public string Email { get; set; } = string.Empty;
+    public bool IsOwner { get; set; }
+    public int OtherMemberCount { get; set; }
+    public bool OwnerMustWait => IsOwner && OtherMemberCount > 0;
+
+    public ChangePasswordViewModel ChangePassword { get; set; } = new();
+    public DeleteAccountViewModel Delete { get; set; } = new();
+
+    public List<string> ChangePasswordErrors { get; set; } = new();
+    public List<string> DeleteErrors { get; set; } = new();
+}

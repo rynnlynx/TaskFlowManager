@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TaskFlowManager.Data;
 using TaskFlowManager.Models;
+using TaskFlowManager.Services;
 using TaskFlowManager.ViewModels;
 
 namespace TaskFlowManager.Controllers;
@@ -21,6 +22,41 @@ public class CalendarController : Controller
         _db = db;
     }
 
+    // ---------- The Calendar page: big calendar + list of upcoming events ----------
+    [HttpGet]
+    public async Task<IActionResult> Index()
+    {
+        var me = await _userManager.GetUserAsync(User);
+        var today = ManilaTime.ToManila(DateTime.UtcNow);
+        if (me?.BusinessId == null)
+            return View(new CalendarPageViewModel { HasBusiness = false, Today = today.Date });
+
+        var roles = await _userManager.GetRolesAsync(me);
+        int rank = roles.Select(AppRoles.Rank).DefaultIfEmpty(1).Max();
+
+        // Events are stored as Manila wall-clock time, so compare against Manila "now"
+        var upcoming = await _db.CalendarEvents
+            .Where(e => e.BusinessId == me.BusinessId && e.EndTime >= today)
+            .OrderBy(e => e.StartTime)
+            .Take(100)
+            .Select(e => new CalendarEventItemViewModel
+            {
+                Id = e.Id,
+                Title = e.Title,
+                StartTime = e.StartTime,
+                EndTime = e.EndTime,
+                Notes = e.Notes
+            })
+            .ToListAsync();
+
+        return View(new CalendarPageViewModel
+        {
+            CanManageEvents = rank >= AppRoles.Rank(AppRoles.Supervisor),
+            Today = today.Date,
+            Upcoming = upcoming
+        });
+    }
+
     [HttpPost]
     [Authorize(Roles = AppRoles.TeamAccess)]
     public async Task<IActionResult> Save(CalendarEventFormViewModel vm)
@@ -34,7 +70,7 @@ public class CalendarController : Controller
         if (!ModelState.IsValid)
         {
             TempData["CalendarMessage"] = "Please enter a title and a valid start and end time.";
-            return RedirectToHome(vm.ReturnDate);
+            return RedirectBack(vm.ReturnTo, vm.ReturnDate);
         }
 
         CalendarEvent item;
@@ -58,12 +94,12 @@ public class CalendarController : Controller
 
         await _db.SaveChangesAsync();
         TempData["CalendarMessage"] = vm.Id > 0 ? "Event updated." : "Event added to the calendar.";
-        return RedirectToHome(vm.ReturnDate == default ? vm.StartTime.Date : vm.ReturnDate);
+        return RedirectBack(vm.ReturnTo, vm.ReturnDate == default ? vm.StartTime.Date : vm.ReturnDate);
     }
 
     [HttpPost]
     [Authorize(Roles = AppRoles.TeamAccess)]
-    public async Task<IActionResult> Delete(int id, DateTime returnDate)
+    public async Task<IActionResult> Delete(int id, DateTime returnDate, string? returnTo)
     {
         var me = await _userManager.GetUserAsync(User);
         if (me?.BusinessId == null) return Forbid();
@@ -75,12 +111,15 @@ public class CalendarController : Controller
         _db.CalendarEvents.Remove(item);
         await _db.SaveChangesAsync();
         TempData["CalendarMessage"] = "Event deleted.";
-        return RedirectToHome(returnDate);
+        return RedirectBack(returnTo, returnDate);
     }
 
-    private IActionResult RedirectToHome(DateTime date)
+    // Go back to whichever page the person started from
+    private IActionResult RedirectBack(string? returnTo, DateTime date)
     {
-        var calendarDate = date == default ? DateTime.Today : date.Date;
-        return RedirectToAction("Index", "Home", new { calendarDate = calendarDate.ToString("yyyy-MM-dd") });
+        var calendarDate = (date == default ? DateTime.Today : date.Date).ToString("yyyy-MM-dd");
+        return returnTo == "Calendar"
+            ? RedirectToAction("Index", "Calendar", new { calendarDate })
+            : RedirectToAction("Index", "Home", new { calendarDate });
     }
 }

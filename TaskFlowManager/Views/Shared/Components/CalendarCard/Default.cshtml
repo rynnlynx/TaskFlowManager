@@ -5,9 +5,14 @@
     var calendarData = JsonSerializer.Serialize(new { events = Model.Events, tasks = Model.Tasks },
         new JsonSerializerOptions(JsonSerializerDefaults.Web));
     var taskUrlTemplate = Url.Action("Index", "TaskDetails", new { id = 0 }) ?? "/TaskDetails/Index/0";
+    var calendarPageUrl = Url.Action("Index", "Calendar") ?? "/Calendar";
+    var compact = Model.IsCompact;
+    var returnTo = compact ? "Home" : "Calendar";
 }
 
-<div class="app-card calendar-card" id="taskflowCalendar"
+<div class="app-card calendar-card @(compact ? "is-compact" : "is-full")" id="taskflowCalendar"
+     data-mode="@Model.Mode"
+     data-calendar-url="@calendarPageUrl"
      data-initial-date="@Model.InitialDate.ToString("yyyy-MM-dd")"
      data-today-date="@Model.Today.ToString("yyyy-MM-dd")"
      data-can-manage="@(Model.CanManageEvents ? "true" : "false")"
@@ -16,7 +21,14 @@
         <div class="calendar-toolbar-main">
             <div class="calendar-title-wrap">
                 <h5 class="mb-0">Calendar</h5>
-                <span class="calendar-subtitle">Your tasks and team schedule · Manila time (PHT)</span>
+                @if (compact)
+                {
+                    <a href="@calendarPageUrl" class="calendar-open-link">Open full calendar →</a>
+                }
+                else
+                {
+                    <span class="calendar-subtitle">Your tasks and team schedule · Manila time (PHT)</span>
+                }
             </div>
             <div class="calendar-navigation">
                 <button type="button" class="calendar-nav-btn" id="calendarPrev" aria-label="Previous period" title="Previous period">‹</button>
@@ -26,13 +38,16 @@
             </div>
         </div>
         <div class="calendar-toolbar-actions">
-            <input type="date" class="form-control form-control-sm calendar-date-jump" id="calendarDateJump"
-                   aria-label="Go to date" value="@Model.InitialDate.ToString("yyyy-MM-dd")" />
-            <div class="calendar-view-switch" role="group" aria-label="Calendar view">
-                <button type="button" class="active" data-calendar-view="month" aria-pressed="true">Month</button>
-                <button type="button" data-calendar-view="week" aria-pressed="false">Week</button>
-                <button type="button" data-calendar-view="day" aria-pressed="false">Day</button>
-            </div>
+            @if (!compact)
+            {
+                <input type="date" class="form-control form-control-sm calendar-date-jump" id="calendarDateJump"
+                       aria-label="Go to date" value="@Model.InitialDate.ToString("yyyy-MM-dd")" />
+                <div class="calendar-view-switch" role="group" aria-label="Calendar view">
+                    <button type="button" class="active" data-calendar-view="month" aria-pressed="true">Month</button>
+                    <button type="button" data-calendar-view="week" aria-pressed="false">Week</button>
+                    <button type="button" data-calendar-view="day" aria-pressed="false">Day</button>
+                </div>
+            }
             @if (Model.CanManageEvents)
             {
                 <button type="button" class="btn btn-brand calendar-add-btn" id="calendarAddEvent">＋ Add event</button>
@@ -53,16 +68,19 @@
 
     <div id="calendarGrid" class="calendar-grid" aria-live="polite"></div>
 
-    <section class="calendar-agenda" aria-labelledby="calendarAgendaTitle">
-        <div class="calendar-agenda-heading">
-            <div>
-                <div class="calendar-agenda-kicker">SELECTED DATE</div>
-                <h6 id="calendarAgendaTitle" class="mb-0"></h6>
+    @if (!compact)
+    {
+        <section class="calendar-agenda" aria-labelledby="calendarAgendaTitle">
+            <div class="calendar-agenda-heading">
+                <div>
+                    <div class="calendar-agenda-kicker">SELECTED DATE</div>
+                    <h6 id="calendarAgendaTitle" class="mb-0"></h6>
+                </div>
+                <span id="calendarAgendaCount" class="calendar-agenda-count"></span>
             </div>
-            <span id="calendarAgendaCount" class="calendar-agenda-count"></span>
-        </div>
-        <div id="calendarAgendaItems" class="calendar-agenda-items"></div>
-    </section>
+            <div id="calendarAgendaItems" class="calendar-agenda-items"></div>
+        </section>
+    }
 
     <script type="application/json" id="calendar-data">@Html.Raw(calendarData)</script>
 
@@ -78,6 +96,7 @@
             @Html.AntiForgeryToken()
             <input type="hidden" name="Id" id="calendarEventId" value="0" />
             <input type="hidden" name="ReturnDate" id="calendarReturnDate" value="@Model.InitialDate.ToString("yyyy-MM-dd")" />
+            <input type="hidden" name="ReturnTo" value="@returnTo" />
             <div class="mb-3">
                 <label for="calendarEventTitle" class="form-label fw-semibold">Event title</label>
                 <input type="text" class="form-control" name="Title" id="calendarEventTitle" maxlength="120" required
@@ -115,6 +134,7 @@
             @Html.AntiForgeryToken()
             <input type="hidden" name="id" id="calendarDeleteId" />
             <input type="hidden" name="returnDate" id="calendarDeleteReturnDate" />
+            <input type="hidden" name="returnTo" value="@returnTo" />
         </form>
     }
 </div>
@@ -128,6 +148,8 @@
         const events = payload.events || [];
         const tasks = payload.tasks || [];
         const canManage = root.dataset.canManage === 'true';
+        const compact = root.dataset.mode === 'compact';
+        const calendarUrl = root.dataset.calendarUrl || '/Calendar';
         const today = parseDate(root.dataset.todayDate);
         let currentDate = parseDate(root.dataset.initialDate);
         let selectedDate = new Date(currentDate);
@@ -138,7 +160,7 @@
         const agendaTitle = document.getElementById('calendarAgendaTitle');
         const agendaCount = document.getElementById('calendarAgendaCount');
         const agendaItems = document.getElementById('calendarAgendaItems');
-        const dateJump = document.getElementById('calendarDateJump');
+        const dateJump = document.getElementById('calendarDateJump'); // full page only
         const dialog = document.getElementById('calendarEventDialog');
         const eventForm = document.getElementById('calendarEventForm');
         const taskUrlTemplate = root.dataset.taskUrlTemplate;
@@ -268,7 +290,53 @@
             return link;
         }
 
+        function openFullCalendar(date) {
+            window.location.href = `${calendarUrl}?calendarDate=${dayKey(date)}`;
+        }
+
+        function makeDot(item) {
+            const dot = document.createElement('span');
+            if (item.kind === 'event') {
+                dot.className = 'calendar-dot dot-event';
+                dot.title = `${item.data.title} · ${formatTime(item.data.startTime)}`;
+            } else {
+                const task = item.data;
+                dot.className = 'calendar-dot ' + (task.status === 'Done' ? 'dot-done'
+                    : String(task.priority) === 'High' ? 'dot-high' : 'dot-task');
+                dot.title = `${task.title} · due`;
+            }
+            return dot;
+        }
+
+        function makeCompactCell(date, extraClass = '') {
+            const cell = document.createElement('section');
+            cell.className = 'calendar-day-cell' + (sameDay(date, today) ? ' is-today' : '')
+                + (extraClass ? ` ${extraClass}` : '');
+            cell.dataset.date = dayKey(date);
+            const header = document.createElement('button');
+            header.type = 'button';
+            header.className = 'calendar-day-number';
+            header.textContent = String(date.getDate());
+            header.setAttribute('aria-label', formatLongDate(date));
+            cell.appendChild(header);
+
+            const dots = document.createElement('div');
+            dots.className = 'calendar-dots';
+            const dayItems = itemsForDate(date);
+            dayItems.slice(0, 4).forEach(item => dots.appendChild(makeDot(item)));
+            if (dayItems.length > 4) {
+                const more = document.createElement('span');
+                more.className = 'calendar-dots-more';
+                more.textContent = `+${dayItems.length - 4}`;
+                dots.appendChild(more);
+            }
+            cell.appendChild(dots);
+            cell.addEventListener('click', () => openFullCalendar(date));
+            return cell;
+        }
+
         function makeDayCell(date, maxItems = 3, extraClass = '') {
+            if (compact) return makeCompactCell(date, extraClass);
             const cell = document.createElement('section');
             cell.className = 'calendar-day-cell' + (sameDay(date, today) ? ' is-today' : '')
                 + (sameDay(date, selectedDate) ? ' is-selected' : '') + (extraClass ? ` ${extraClass}` : '');
@@ -315,7 +383,9 @@
             const visibleStart = startOfWeek(monthStart);
             const monthGrid = document.createElement('div');
             monthGrid.className = 'calendar-month-grid';
-            for (let i = 0; i < 42; i++) {
+            const daysInMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate();
+            const weeks = Math.ceil((monthStart.getDay() + daysInMonth) / 7);
+            for (let i = 0; i < weeks * 7; i++) {
                 const date = addDays(visibleStart, i);
                 const cell = makeDayCell(date, 3, date.getMonth() !== currentDate.getMonth() ? 'outside-month' : '');
                 monthGrid.appendChild(cell);
@@ -390,6 +460,7 @@
         }
 
         function renderAgenda() {
+            if (!agendaItems) return;
             const dayItems = itemsForDate(selectedDate);
             agendaTitle.textContent = formatLongDate(selectedDate);
             agendaCount.textContent = `${dayItems.length} ${dayItems.length === 1 ? 'item' : 'items'}`;
@@ -418,6 +489,7 @@
         }
 
         function render() {
+            if (compact) currentView = 'month';
             title.textContent = dateRangeTitle();
             grid.replaceChildren();
             grid.dataset.view = currentView;
@@ -425,7 +497,7 @@
             else if (currentView === 'week') renderWeek();
             else renderDay();
             renderAgenda();
-            dateJump.value = dayKey(currentDate);
+            if (dateJump) dateJump.value = dayKey(currentDate);
             document.querySelectorAll('[data-calendar-view]').forEach(button => {
                 const active = button.dataset.calendarView === currentView;
                 button.classList.toggle('active', active);
@@ -489,7 +561,7 @@
             selectedDate = new Date(today);
             render();
         });
-        dateJump.addEventListener('change', () => {
+        dateJump?.addEventListener('change', () => {
             if (!dateJump.value) return;
             currentDate = parseDate(dateJump.value);
             selectedDate = new Date(currentDate);
@@ -500,6 +572,19 @@
                 currentView = button.dataset.calendarView;
                 render();
             });
+        });
+
+        // Edit / View buttons in the "Upcoming events" list on the Calendar page
+        document.addEventListener('click', e => {
+            const target = e.target;
+            if (!(target instanceof Element)) return;
+            const button = target.closest('[data-edit-event]');
+            if (!(button instanceof HTMLElement)) return;
+            const found = events.find(item => String(item.id) === button.dataset.editEvent);
+            if (found) {
+                selectedDate = parseDate(found.startTime);
+                openEventDialog(found);
+            }
         });
 
         const addButton = document.getElementById('calendarAddEvent');

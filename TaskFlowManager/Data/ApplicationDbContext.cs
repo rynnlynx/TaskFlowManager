@@ -67,5 +67,13 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
                 .OnDelete(DeleteBehavior.NoAction);
             e.HasIndex(a => a.TaskItemId);
         });
+
+        builder.Entity<ApplicationUser>(e =>
+        {
+            e.Property(u => u.DateJoinedUtc).HasDefaultValueSql("GETUTCDATE()");
+            e.Property(u => u.Salary).HasPrecision(18, 2);
+            e.Property(u => u.Address).HasMaxLength(250);
+            e.Property(u => u.EmploymentStatus).HasMaxLength(20).HasDefaultValue("Active");
+        });
     }
 }

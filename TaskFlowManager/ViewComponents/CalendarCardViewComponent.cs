@@ -20,7 +20,7 @@ public class CalendarCardViewComponent : ViewComponent
         _db = db;
     }
 
-    public async Task<IViewComponentResult> InvokeAsync()
+    public async Task<IViewComponentResult> InvokeAsync(string mode = "compact")
     {
         var me = await _userManager.GetUserAsync(UserClaimsPrincipal);
         if (me?.BusinessId == null) return Content(string.Empty);
@@ -75,6 +75,7 @@ public class CalendarCardViewComponent : ViewComponent
 
         return View(new CalendarCardViewModel
         {
+            Mode = mode == "full" ? "full" : "compact",
             Today = today,
             InitialDate = initialDate,
             CanManageEvents = canManageEvents,

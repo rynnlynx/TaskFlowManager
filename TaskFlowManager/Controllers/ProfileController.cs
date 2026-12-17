@@ -16,12 +16,19 @@ public class ProfileController : Controller
     private static readonly string[] EmploymentStatuses = { "Active", "On leave", "Inactive" };
 
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly ApplicationDbContext _db;
+    private readonly TaskFileStore _files;
 
-    public ProfileController(UserManager<ApplicationUser> userManager, ApplicationDbContext db)
+    public ProfileController(UserManager<ApplicationUser> userManager,
+        SignInManager<ApplicationUser> signInManager,
+        ApplicationDbContext db,
+        TaskFileStore files)
     {
         _userManager = userManager;
+        _signInManager = signInManager;
         _db = db;
+        _files = files;
     }
 
     private async Task<string> TopRoleAsync(ApplicationUser user)
@@ -241,5 +248,135 @@ public class ProfileController : Controller
 
         TempData["Message"] = $"{person.FullName}'s work details were saved.";
         return RedirectToAction(nameof(Index), new { id = person.Id });
+    }
+
+    // ---------- Account settings: change password + delete account ----------
+    private async Task<AccountSettingsViewModel> BuildSettingsAsync(ApplicationUser me)
+    {
+        bool isOwner = await TopRoleAsync(me) == AppRoles.Owner;
+        int others = me.BusinessId == null
+            ? 0
+            : await _userManager.Users.CountAsync(u => u.BusinessId == me.BusinessId && u.Id != me.Id);
+
+        return new AccountSettingsViewModel
+        {
+            Email = me.Email ?? "",
+            IsOwner = isOwner,
+            OtherMemberCount = others
+        };
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Settings()
+    {
+        var me = await _userManager.GetUserAsync(User);
+        if (me == null) return Challenge();
+        return View(await BuildSettingsAsync(me));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> ChangePassword([Bind(Prefix = "ChangePassword")] ChangePasswordViewModel vm)
+    {
+        var me = await _userManager.GetUserAsync(User);
+        if (me == null) return Challenge();
+
+        var model = await BuildSettingsAsync(me);
+        if (!ModelState.IsValid) return View("Settings", model);
+
+        var result = await _userManager.ChangePasswordAsync(me, vm.CurrentPassword, vm.NewPassword);
+        if (!result.Succeeded)
+        {
+            model.ChangePasswordErrors = result.Errors.Select(e => e.Description).ToList();
+            return View("Settings", model);
+        }
+
+        // Changing the password resets the security stamp, so sign in again to keep this session alive
+        await _signInManager.RefreshSignInAsync(me);
+
+        TempData["Message"] = "Your password was changed.";
+        return RedirectToAction(nameof(Settings));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> DeleteAccount([Bind(Prefix = "Delete")] DeleteAccountViewModel vm)
+    {
+        var me = await _userManager.GetUserAsync(User);
+        if (me == null) return Challenge();
+
+        var model = await BuildSettingsAsync(me);
+
+        // The Owner can't be replaced in this app, so the Owner may only leave when nobody else is in the business
+        if (model.OwnerMustWait)
+        {
+            model.DeleteErrors.Add("As the Owner, you can only delete your account when you are the only person left in the business.");
+            return View("Settings", model);
+        }
+
+        if (!string.Equals(vm.ConfirmText?.Trim(), "DELETE", StringComparison.OrdinalIgnoreCase))
+            ModelState.AddModelError("Delete.ConfirmText", "Type DELETE to confirm.");
+        if (!ModelState.IsValid) return View("Settings", model);
+
+        if (!await _userManager.CheckPasswordAsync(me, vm.Password))
+        {
+            model.DeleteErrors.Add("That password isn't correct.");
+            return View("Settings", model);
+        }
+
+        var id = me.Id;
+        int? businessId = me.BusinessId;
+        bool deleteBusiness = model.IsOwner && businessId != null;   // sole member, so the business goes too
+        var storedFiles = new List<string>();
+
+        await using var tx = await _db.Database.BeginTransactionAsync();
+
+        // Names of uploaded files, so they can be removed from disk after the database is cleaned
+        storedFiles.AddRange(await _db.TaskAttachments
+            .Where(a => a.UploadedById == id).Select(a => a.StoredName).ToListAsync());
+        if (deleteBusiness)
+        {
+            storedFiles.AddRange(await _db.TaskAttachments
+                .Where(a => a.TaskItem!.BusinessId == businessId).Select(a => a.StoredName).ToListAsync());
+        }
+
+        // Their own activity goes away
+        await _db.TaskComments.Where(c => c.AuthorId == id).ExecuteDeleteAsync();
+        await _db.TaskAttachments.Where(a => a.UploadedById == id).ExecuteDeleteAsync();
+        await _db.TimeEntries.Where(t => t.UserId == id).ExecuteDeleteAsync();
+        await _db.Announcements.Where(a => a.AuthorId == id).ExecuteDeleteAsync();
+
+        // Tasks stay for the team, but no longer point at this person
+        await _db.Tasks.Where(t => t.AssignedToId == id)
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.AssignedToId, (string?)null));
+        await _db.Tasks.Where(t => t.CreatedById == id)
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.CreatedById, (string?)null));
+        await _db.TimeEntries.Where(t => t.EditedById == id)
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.EditedById, (string?)null));
+
+        if (deleteBusiness)
+        {
+            await _db.Tasks.Where(t => t.BusinessId == businessId).ExecuteDeleteAsync();   // comments and files cascade
+            await _db.CalendarEvents.Where(e => e.BusinessId == businessId).ExecuteDeleteAsync();
+        }
+
+        var result = await _userManager.DeleteAsync(me);
+        if (!result.Succeeded)
+        {
+            await tx.RollbackAsync();
+            model.DeleteErrors = result.Errors.Select(e => e.Description).ToList();
+            return View("Settings", model);
+        }
+
+        if (deleteBusiness)
+            await _db.Businesses.Where(b => b.Id == businessId).ExecuteDeleteAsync();
+
+        await tx.CommitAsync();
+
+        foreach (var stored in storedFiles)
+        {
+            try { _files.Delete(stored); } catch { /* a leftover file isn't worth failing over */ }
+        }
+
+        await _signInManager.SignOutAsync();
+        return LocalRedirect("/Identity/Account/Login");
     }
 }

@@ -4,7 +4,7 @@
 
 <div class="row g-4 mb-4">
     <div class="col-lg-8">
-        @await Component.InvokeAsync("CalendarCard")
+        @await Component.InvokeAsync("CalendarCard", new { mode = "compact" })
     </div>
     <div class="col-lg-4">
         @await Component.InvokeAsync("ClockCard")

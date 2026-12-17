@@ -1,0 +1,93 @@
+﻿@using TaskFlowManager.ViewModels
+@model CalendarPageViewModel
+@{
+    ViewData["Title"] = "Calendar";
+    var groups = Model.Upcoming
+        .GroupBy(e => e.StartTime.Date)
+        .OrderBy(g => g.Key)
+        .ToList();
+
+    string DayLabel(DateTime d) =>
+        d == Model.Today ? "Today"
+        : d == Model.Today.AddDays(1) ? "Tomorrow"
+        : d.ToString("ddd, MMM d");
+
+    string TimeRange(CalendarEventItemViewModel e) =>
+        e.StartTime.Date == e.EndTime.Date
+            ? $"{e.StartTime:h:mm tt} – {e.EndTime:h:mm tt}"
+            : $"{e.StartTime:MMM d, h:mm tt} – {e.EndTime:MMM d, h:mm tt}";
+}
+
+<h1 class="page-title">Calendar</h1>
+<p class="page-sub">Events, task deadlines, and everything coming up</p>
+
+@if (!Model.HasBusiness)
+{
+    <div class="app-card">
+        <p class="text-muted mb-0">Join or create a business to start using the calendar.</p>
+    </div>
+}
+else
+{
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-8">
+            @await Component.InvokeAsync("CalendarCard", new { mode = "full" })
+        </div>
+
+        <div class="col-lg-4">
+            <div class="app-card upcoming-card">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <h5 class="mb-0">Upcoming events</h5>
+                    <span class="small text-muted">@Model.Upcoming.Count</span>
+                </div>
+                <div class="small text-muted mb-3">Happening now and later</div>
+
+                @if (!groups.Any())
+                {
+                    <p class="text-muted mb-0">No upcoming events.@(Model.CanManageEvents ? " Use “Add event” to schedule one." : "")</p>
+                }
+                else
+                {
+                    <div class="upcoming-list">
+                        @foreach (var g in groups)
+                        {
+                            <div class="upcoming-day @(g.Key == Model.Today ? "is-today" : "")">@DayLabel(g.Key)</div>
+                            @foreach (var e in g)
+                            {
+                                <div class="upcoming-item">
+                                    <div class="upcoming-date">
+                                        <span>@e.StartTime.ToString("MMM")</span>
+                                        <strong>@e.StartTime.Day</strong>
+                                    </div>
+                                    <div class="upcoming-body">
+                                        <div class="upcoming-title">@e.Title</div>
+                                        <div class="upcoming-time">@TimeRange(e)</div>
+                                        @if (!string.IsNullOrWhiteSpace(e.Notes))
+                                        {
+                                            <div class="upcoming-notes">@e.Notes</div>
+                                        }
+                                        <div class="upcoming-actions">
+                                            <button type="button" class="btn btn-soft btn-sm" data-edit-event="@e.Id">
+                                                @(Model.CanManageEvents ? "Edit" : "View")
+                                            </button>
+                                            @if (Model.CanManageEvents)
+                                            {
+                                                <form asp-controller="Calendar" asp-action="Delete" method="post"
+                                                      data-confirm="Delete “@e.Title” from the calendar?">
+                                                    <input type="hidden" name="id" value="@e.Id" />
+                                                    <input type="hidden" name="returnDate" value="@e.StartTime.ToString("yyyy-MM-dd")" />
+                                                    <input type="hidden" name="returnTo" value="Calendar" />
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                                                </form>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}

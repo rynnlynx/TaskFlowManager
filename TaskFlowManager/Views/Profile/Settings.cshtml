@@ -1,0 +1,113 @@
+﻿@using TaskFlowManager.ViewModels
+@model AccountSettingsViewModel
+@{
+    ViewData["Title"] = "Account settings";
+}
+
+<p class="mb-2"><a asp-action="Index" class="back-link">&larr; Back to profile</a></p>
+<h1 class="page-title">Account settings</h1>
+<p class="page-sub">Signed in as @Model.Email</p>
+
+@if (TempData["Message"] is string msg)
+{
+    <div class="alert alert-success" role="alert">@msg</div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="app-card h-100">
+            <h5 class="settings-title">Change password</h5>
+            <p class="small text-muted">Use at least 8 characters, with upper and lower case letters, a number, and a symbol.</p>
+
+            <form asp-action="ChangePassword" method="post">
+                @if (Model.ChangePasswordErrors.Any())
+                {
+                    <div class="alert alert-danger py-2" role="alert">
+                        @foreach (var err in Model.ChangePasswordErrors)
+                        {
+                            <div>@err</div>
+                        }
+                    </div>
+                }
+
+                <div class="mb-3">
+                    <label asp-for="ChangePassword.CurrentPassword" class="form-label fw-semibold"></label>
+                    <input asp-for="ChangePassword.CurrentPassword" class="form-control" autocomplete="current-password" />
+                    <span asp-validation-for="ChangePassword.CurrentPassword" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="ChangePassword.NewPassword" class="form-label fw-semibold"></label>
+                    <input asp-for="ChangePassword.NewPassword" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="ChangePassword.NewPassword" class="text-danger"></span>
+                </div>
+                <div class="mb-4">
+                    <label asp-for="ChangePassword.ConfirmPassword" class="form-label fw-semibold"></label>
+                    <input asp-for="ChangePassword.ConfirmPassword" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="ChangePassword.ConfirmPassword" class="text-danger"></span>
+                </div>
+                <button type="submit" class="btn btn-brand">Update password</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="app-card h-100 danger-zone">
+            <h5 class="settings-title text-danger">Delete account</h5>
+
+            @if (Model.OwnerMustWait)
+            {
+                <p class="small mb-2">
+                    You're the Owner of this business, and @Model.OtherMemberCount
+                    @(Model.OtherMemberCount == 1 ? "other person is" : "other people are") still in it.
+                </p>
+                <p class="small text-muted mb-0">
+                    To protect your team's data, the Owner can only delete their account once they are the only person left in the business.
+                </p>
+            }
+            else
+            {
+                <p class="small mb-1">
+                    This permanently removes your account. You will disappear from the Team page, Timesheet, and everywhere else in the app.
+                </p>
+                <ul class="small text-muted ps-3">
+                    <li>Your time entries, updates you posted, and your task comments and files are deleted.</li>
+                    <li>Tasks assigned to you become unassigned so your team keeps them.</li>
+                    @if (Model.IsOwner)
+                    {
+                        <li class="text-danger fw-semibold">You are the only person in your business, so the business and all of its tasks and events will be deleted too.</li>
+                    }
+                </ul>
+                <p class="small fw-semibold">This can't be undone.</p>
+
+                <form asp-action="DeleteAccount" method="post"
+                      data-confirm="Delete your account permanently? This can't be undone.">
+                    @if (Model.DeleteErrors.Any())
+                    {
+                        <div class="alert alert-danger py-2" role="alert">
+                            @foreach (var err in Model.DeleteErrors)
+                            {
+                                <div>@err</div>
+                            }
+                        </div>
+                    }
+
+                    <div class="mb-3">
+                        <label asp-for="Delete.Password" class="form-label fw-semibold">Your password</label>
+                        <input asp-for="Delete.Password" class="form-control" autocomplete="current-password" />
+                        <span asp-validation-for="Delete.Password" class="text-danger"></span>
+                    </div>
+                    <div class="mb-4">
+                        <label asp-for="Delete.ConfirmText" class="form-label fw-semibold">Type <code>DELETE</code> to confirm</label>
+                        <input asp-for="Delete.ConfirmText" class="form-control" autocomplete="off" />
+                        <span asp-validation-for="Delete.ConfirmText" class="text-danger"></span>
+                    </div>
+                    <button type="submit" class="btn btn-danger">Delete my account</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

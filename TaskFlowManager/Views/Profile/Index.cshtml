@@ -41,8 +41,7 @@
         @if (Model.IsSelf)
         {
             <a class="btn btn-brand btn-sm" asp-action="Edit">Edit profile</a>
-            <a class="btn btn-soft btn-sm" asp-area="Identity" asp-page="/Account/Manage/Index">Account settings</a>
-            <a class="btn btn-soft btn-sm" asp-area="Identity" asp-page="/Account/Manage/ChangePassword">Change password</a>
+            <a class="btn btn-soft btn-sm" asp-action="Settings">Account settings</a>
         }
         else if (Model.CanEditWork)
         {
