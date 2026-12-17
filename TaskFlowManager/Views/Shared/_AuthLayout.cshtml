@@ -4,14 +4,21 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewData["Title"] - TaskFlow</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/favicon.svg" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
 </head>
 <body class="auth-body">
     <main class="auth-wrapper">
+        <section class="auth-hero" aria-hidden="true">
+            <img src="~/images/auth-illustration.svg" alt="" />
+            <h2>Plan the day. Track the time.</h2>
+            <p>Tasks, schedules, updates, and timesheets for your whole team, all in one place.</p>
+        </section>
+
         <div class="auth-card">
             <div class="auth-brand">
-                <span class="auth-logo">✓</span>
+                <img src="~/images/logo.svg" alt="" class="auth-logo-img" />
                 <span>TaskFlow</span>
             </div>
             @RenderBody()

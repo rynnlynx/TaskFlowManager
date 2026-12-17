@@ -20,7 +20,7 @@
     <div class="calendar-toolbar">
         <div class="calendar-toolbar-main">
             <div class="calendar-title-wrap">
-                <h5 class="mb-0">Calendar</h5>
+                <h5 class="mb-0 card-heading"><span class="card-icon"><i class="bi bi-calendar3"></i></span>Calendar</h5>
                 @if (compact)
                 {
                     <a href="@calendarPageUrl" class="calendar-open-link">Open full calendar →</a>
@@ -50,7 +50,7 @@
             }
             @if (Model.CanManageEvents)
             {
-                <button type="button" class="btn btn-brand calendar-add-btn" id="calendarAddEvent">＋ Add event</button>
+                <button type="button" class="btn btn-brand calendar-add-btn" id="calendarAddEvent"><i class="bi bi-plus-lg me-1"></i>Add event</button>
             }
         </div>
     </div>

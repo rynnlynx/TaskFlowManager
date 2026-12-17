@@ -4,9 +4,25 @@
     ViewData["Title"] = Model.IsSelf ? "Profile" : Model.FullName;
     var sections = new[]
     {
-        (Title: "Contact", Rows: Model.ContactRows),
-        (Title: "Personal", Rows: Model.PersonalRows),
-        (Title: "Work", Rows: Model.WorkRows)
+        (Title: "Contact", Icon: "person-lines-fill", Rows: Model.ContactRows),
+        (Title: "Personal", Icon: "person-heart", Rows: Model.PersonalRows),
+        (Title: "Work", Icon: "briefcase", Rows: Model.WorkRows)
+    };
+
+    string FieldIcon(string label) => label switch
+    {
+        "Email" => "envelope",
+        "Phone number" => "telephone",
+        "Address" => "geo-alt",
+        "Birthday" => "cake2",
+        "Age" => "hourglass-split",
+        "Position" => "person-badge",
+        "Employment status" => "check-circle",
+        "Right now" => "broadcast",
+        "Date joined" => "calendar-check",
+        "Tenure" => "hourglass-split",
+        "Salary" => "cash-stack",
+        _ => "dot"
     };
 }
 
@@ -46,12 +62,12 @@
     <div class="d-flex flex-wrap gap-2 mt-3">
         @if (Model.IsSelf)
         {
-            <a class="btn btn-brand btn-sm" asp-action="Edit">Edit profile</a>
-            <a class="btn btn-soft btn-sm" asp-action="Settings">Account settings</a>
+            <a class="btn btn-brand btn-sm" asp-action="Edit"><i class="bi bi-pencil-square me-1"></i>Edit profile</a>
+            <a class="btn btn-soft btn-sm" asp-action="Settings"><i class="bi bi-gear me-1"></i>Account settings</a>
         }
         else if (Model.CanEditWork)
         {
-            <a class="btn btn-brand btn-sm" asp-action="EditWork" asp-route-id="@Model.Id">Edit work details</a>
+            <a class="btn btn-brand btn-sm" asp-action="EditWork" asp-route-id="@Model.Id"><i class="bi bi-briefcase me-1"></i>Edit work details</a>
         }
     </div>
 </div>
@@ -59,12 +75,12 @@
 @foreach (var s in sections)
 {
     <div class="app-card">
-        <h5 class="profile-section-title">@s.Title</h5>
+        <h5 class="profile-section-title"><i class="bi bi-@s.Icon me-2"></i>@s.Title</h5>
         <dl class="profile-fields">
             @foreach (var r in s.Rows)
             {
                 <div class="profile-field">
-                    <dt>@r.Label</dt>
+                    <dt><i class="bi bi-@FieldIcon(r.Label) me-1"></i>@r.Label</dt>
                     <dd>
                         @if (r.Hidden)
                         {

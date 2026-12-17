@@ -1363,3 +1363,114 @@ body {
     align-items: center;
     gap: 10px;
 }
+
+
+/* ---------- Icons & graphics ---------- */
+.brand-logo {
+    width: 30px;
+    height: 30px;
+    display: block;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.navbar .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 500;
+    border-radius: 10px;
+    padding: 8px 12px;
+}
+
+    .navbar .nav-link .bi {
+        font-size: 1.05rem;
+        color: var(--brand);
+        line-height: 1;
+    }
+
+    .navbar .nav-link:hover {
+        background: var(--g5);
+    }
+
+.navbar .dropdown-item .bi {
+    color: var(--brand);
+}
+
+.btn .bi {
+    vertical-align: -1px;
+}
+
+/* Icon chip in front of page titles */
+.page-title .title-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: var(--g5);
+    color: var(--brand);
+    font-size: 1.5rem;
+    margin-right: 14px;
+    vertical-align: middle;
+    position: relative;
+    top: -3px;
+}
+
+/* Icon chip in front of card headings */
+.card-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.card-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--g5);
+    color: var(--brand);
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.card-icon-danger {
+    background: #FBE4E1;
+    color: #C0392B;
+}
+
+.profile-section-title .bi,
+.profile-field dt .bi {
+    color: var(--brand);
+}
+
+/* Empty states with an illustration */
+.empty-state {
+    text-align: center;
+    padding: 8px 0 4px;
+}
+
+    .empty-state img {
+        width: 200px;
+        max-width: 70%;
+        height: auto;
+        margin-bottom: 4px;
+    }
+
+    .empty-state h5 {
+        margin-bottom: 4px;
+    }
+
+    .empty-state.empty-sm {
+        padding: 0;
+    }
+
+        .empty-state.empty-sm img {
+            width: 120px;
+            margin-bottom: 0;
+        }

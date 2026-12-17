@@ -133,3 +133,49 @@
         .auth-footer a:hover {
             text-decoration: underline;
         }
+
+
+
+/* ---------- Illustration panel and logo ---------- */
+.auth-wrapper {
+    gap: 64px;
+}
+
+.auth-card {
+    flex: 0 1 440px;
+}
+
+.auth-logo-img {
+    width: 40px;
+    height: 40px;
+    display: block;
+}
+
+.auth-hero {
+    display: none;
+    max-width: 520px;
+    text-align: center;
+}
+
+    .auth-hero img {
+        width: 100%;
+        height: auto;
+    }
+
+    .auth-hero h2 {
+        font-weight: 700;
+        font-size: 1.7rem;
+        margin: 8px 0 6px;
+    }
+
+    .auth-hero p {
+        color: var(--muted);
+        font-size: 1.05rem;
+        margin: 0;
+    }
+
+@media (min-width: 992px) {
+    .auth-hero {
+        display: block;
+    }
+}

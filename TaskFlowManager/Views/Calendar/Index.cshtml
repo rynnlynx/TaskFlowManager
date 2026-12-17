@@ -18,7 +18,7 @@
             : $"{e.StartTime:MMM d, h:mm tt} – {e.EndTime:MMM d, h:mm tt}";
 }
 
-<h1 class="page-title">Calendar</h1>
+<h1 class="page-title"><span class="title-icon"><i class="bi bi-calendar3"></i></span>Calendar</h1>
 <p class="page-sub">Events, task deadlines, and everything coming up</p>
 
 @if (!Model.HasBusiness)
@@ -37,14 +37,18 @@ else
         <div class="col-lg-4">
             <div class="app-card upcoming-card">
                 <div class="d-flex justify-content-between align-items-center mb-1">
-                    <h5 class="mb-0">Upcoming events</h5>
+                    <h5 class="mb-0 card-heading"><span class="card-icon"><i class="bi bi-calendar-event"></i></span>Upcoming events</h5>
                     <span class="small text-muted">@Model.Upcoming.Count</span>
                 </div>
                 <div class="small text-muted mb-3">Happening now and later</div>
 
                 @if (!groups.Any())
                 {
-                    <p class="text-muted mb-0">No upcoming events.@(Model.CanManageEvents ? " Use “Add event” to schedule one." : "")</p>
+                    <div class="empty-state empty-sm">
+                        <img src="~/images/empty-calendar.svg" alt="" />
+                        <h5>Nothing scheduled</h5>
+                        <p class="text-muted mb-0">No upcoming events.@(Model.CanManageEvents ? " Use “Add event” to schedule one." : "")</p>
+                    </div>
                 }
                 else
                 {
@@ -68,7 +72,15 @@ else
                                         }
                                         <div class="upcoming-actions">
                                             <button type="button" class="btn btn-soft btn-sm" data-edit-event="@e.Id">
-                                                @(Model.CanManageEvents ? "Edit" : "View")
+                                                @if (Model.CanManageEvents)
+                                                {
+                                                    <i class="bi bi-pencil me-1"></i><text>Edit</text>
+                                                }
+                                                else
+                                                {
+
+                                                    <i class="bi bi-eye me-1"></i><text>View</text>
+                                                }
                                             </button>
                                             @if (Model.CanManageEvents)
                                             {
@@ -77,7 +89,7 @@ else
                                                     <input type="hidden" name="id" value="@e.Id" />
                                                     <input type="hidden" name="returnDate" value="@e.StartTime.ToString("yyyy-MM-dd")" />
                                                     <input type="hidden" name="returnTo" value="Calendar" />
-                                                    <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash me-1"></i>Delete</button>
                                                 </form>
                                             }
                                         </div>

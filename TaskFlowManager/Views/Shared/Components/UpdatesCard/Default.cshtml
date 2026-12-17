@@ -3,13 +3,16 @@
 
 <div class="app-card h-100">
     <div class="d-flex justify-content-between align-items-center mb-2">
-        <h5 class="mb-0">Updates</h5>
+        <h5 class="mb-0 card-heading"><span class="card-icon"><i class="bi bi-megaphone"></i></span>Updates</h5>
         <a asp-controller="Updates" asp-action="Index" class="small fw-semibold" style="color:var(--brand);text-decoration:none;">View all</a>
     </div>
 
     @if (!Model.Any())
     {
-        <p class="text-muted mb-0">No updates yet.</p>
+        <div class="empty-state empty-sm">
+            <img src="~/images/empty-updates.svg" alt="" />
+            <p class="text-muted mb-0">No updates yet.</p>
+        </div>
     }
     else
     {

@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 440" width="520" height="440" role="img" aria-label="">
+  <defs>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#1E3A26" flood-opacity=".16"/>
+    </filter>
+  </defs>
+  <circle cx="262" cy="222" r="196" fill="#fff" opacity=".42"/>
+  <circle cx="262" cy="222" r="140" fill="#fff" opacity=".35"/>
+
+  <!-- main calendar card -->
+  <g filter="url(#sh)">
+    <rect x="86" y="64" width="300" height="236" rx="22" fill="#fff"/>
+  </g>
+  <path d="M86 86a22 22 0 0 1 22-22h256a22 22 0 0 1 22 22v28H86z" fill="#2F7D43"/>
+  <rect x="112" y="84" width="92" height="9" rx="4.5" fill="#fff"/>
+  <rect x="112" y="98" width="56" height="6" rx="3" fill="#96DD99"/>
+  <circle cx="340" cy="90" r="9" fill="#96DD99"/><circle cx="364" cy="90" r="9" fill="#B3E5B3"/>
+  <g>
+    <rect x="108" y="132" width="28" height="26" rx="8" fill="#D7F5D3"/>
+    <rect x="146" y="132" width="28" height="26" rx="8" fill="#D7F5D3"/>
+    <rect x="184" y="132" width="28" height="26" rx="8" fill="#D7F5D3"/>
+    <rect x="222" y="132" width="28" height="26" rx="8" fill="#D7F5D3"/>
+    <rect x="260" y="132" width="28" height="26" rx="8" fill="#D7F5D3"/>
+    <rect x="298" y="132" width="28" height="26" rx="8" fill="#D7F5D3"/>
+    <rect x="336" y="132" width="28" height="26" rx="8" fill="#D7F5D3"/>
+    <rect x="108" y="166" width="28" height="26" rx="8" fill="#D7F5D3"/>
+    <rect x="146" y="166" width="28" height="26" rx="8" fill="#D7F5D3"/>
+    <rect x="184" y="166" width="28" height="26" rx="8" fill="#96DD99"/>
+    <rect x="222" y="166" width="28" height="26" rx="8" fill="#D7F5D3"/>
+    <rect x="260" y="166" width="28" height="26" rx="8" fill="#D7F5D3"/>
+    <rect x="298" y="166" width="28" height="26" rx="8" fill="#D7F5D3"/>
+    <rect x="336" y="166" width="28" height="26" rx="8" fill="#D7F5D3"/>
+    <rect x="108" y="200" width="28" height="26" rx="8" fill="#D7F5D3"/>
+    <rect x="146" y="200" width="28" height="26" rx="8" fill="#E7F0FC"/>
+    <rect x="184" y="200" width="28" height="26" rx="8" fill="#D7F5D3"/>
+    <rect x="222" y="200" width="28" height="26" rx="8" fill="#D7F5D3"/>
+    <rect x="260" y="200" width="28" height="26" rx="8" fill="#D7F5D3"/>
+    <rect x="298" y="200" width="28" height="26" rx="8" fill="#FCE9B8"/>
+    <rect x="336" y="200" width="28" height="26" rx="8" fill="#D7F5D3"/>
+    <rect x="108" y="234" width="28" height="26" rx="8" fill="#D7F5D3"/>
+    <rect x="146" y="234" width="28" height="26" rx="8" fill="#D7F5D3"/>
+    <rect x="184" y="234" width="28" height="26" rx="8" fill="#E7F0FC"/>
+    <rect x="222" y="234" width="28" height="26" rx="8" fill="#FCE9B8"/>
+    <rect x="260" y="234" width="28" height="26" rx="8" fill="#D7F5D3"/>
+    <rect x="298" y="234" width="28" height="26" rx="8" fill="#D7F5D3"/>
+    <rect x="336" y="234" width="28" height="26" rx="8" fill="#D7F5D3"/>
+  </g>
+  <circle cx="160" cy="213" r="4" fill="#477CC4"/>
+  <circle cx="312" cy="213" r="4" fill="#C18B32"/>
+  <circle cx="198" cy="247" r="4" fill="#477CC4"/>
+  <circle cx="236" cy="247" r="4" fill="#C18B32"/>
+  <circle cx="312" cy="145" r="13" fill="#2F7D43"/>
+  <path d="M306 145.5l4.4 4.4 8-8.4" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- checklist card -->
+  <g filter="url(#sh)">
+    <rect x="296" y="236" width="184" height="138" rx="20" fill="#fff"/>
+  </g>
+  <rect x="318" y="256" width="70" height="9" rx="4.5" fill="#1E3A26"/>
+  <g>
+    <rect x="318" y="282" width="20" height="20" rx="6" fill="#96DD99"/>
+    <path d="M323 292.5l4 4 7-7.4" fill="none" stroke="#1E3A26" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="348" y="287" width="96" height="8" rx="4" fill="#B3E5B3"/>
+    <rect x="318" y="314" width="20" height="20" rx="6" fill="#96DD99"/>
+    <path d="M323 324.5l4 4 7-7.4" fill="none" stroke="#1E3A26" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="348" y="319" width="72" height="8" rx="4" fill="#B3E5B3"/>
+    <rect x="318" y="346" width="20" height="20" rx="6" fill="#fff" stroke="#96DD99" stroke-width="3"/>
+    <rect x="348" y="351" width="86" height="8" rx="4" fill="#D7F5D3"/>
+  </g>
+
+  <!-- clock card -->
+  <g filter="url(#sh)">
+    <rect x="30" y="278" width="172" height="106" rx="20" fill="#fff"/>
+  </g>
+  <circle cx="76" cy="331" r="27" fill="#F6FBF5" stroke="#96DD99" stroke-width="4"/>
+  <path d="M76 331v-15" stroke="#2F7D43" stroke-width="4" stroke-linecap="round"/>
+  <path d="M76 331l11 7" stroke="#1E3A26" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="76" cy="331" r="3.5" fill="#2F7D43"/>
+  <rect x="116" y="304" width="62" height="9" rx="4.5" fill="#1E3A26"/>
+  <rect x="116" y="320" width="48" height="7" rx="3.5" fill="#B3E5B3"/>
+  <rect x="116" y="340" width="64" height="24" rx="12" fill="#D7F5D3"/>
+  <circle cx="130" cy="352" r="5" fill="#2F7D43"/>
+  <rect x="141" y="349" width="30" height="6" rx="3" fill="#2F7D43"/>
+
+  <!-- avatars -->
+  <g>
+    <circle cx="392" cy="70" r="26" fill="#fff"/>
+    <circle cx="392" cy="70" r="22" fill="#FCE9B8"/>
+    <circle cx="392" cy="63" r="8.5" fill="#C18B32"/>
+    <path d="M375 88a17 15 0 0 1 34 0z" fill="#C18B32"/>
+    <circle cx="430" cy="92" r="26" fill="#fff"/>
+    <circle cx="430" cy="92" r="22" fill="#E7F0FC"/>
+    <circle cx="430" cy="85" r="8.5" fill="#477CC4"/>
+    <path d="M413 110a17 15 0 0 1 34 0z" fill="#477CC4"/>
+    <circle cx="448" cy="50" r="22" fill="#fff"/>
+    <circle cx="448" cy="50" r="18" fill="#D7F5D3"/>
+    <circle cx="448" cy="44" r="7" fill="#2F7D43"/>
+    <path d="M434 64a14 12 0 0 1 28 0z" fill="#2F7D43"/>
+  </g>
+
+  <!-- decor -->
+  <path d="M60 200c-16-26 4-52 22-60-2 26 4 46-22 60z" fill="#96DD99"/>
+  <path d="M60 200c-2-22 6-38 22-60" fill="none" stroke="#2F7D43" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+  <path d="M470 150l3.4 9 9 3.4-9 3.4-3.4 9-3.4-9-9-3.4 9-3.4z" fill="#F2C14E"/>
+  <path d="M40 108l2.6 7 7 2.6-7 2.6-2.6 7-2.6-7-7-2.6 7-2.6z" fill="#F2C14E"/>
+  <circle cx="486" cy="224" r="7" fill="#B3E5B3"/><circle cx="22" cy="250" r="6" fill="#B3E5B3"/>
+</svg>

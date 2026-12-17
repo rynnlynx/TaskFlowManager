@@ -4,7 +4,7 @@
     ViewData["Title"] = "Timesheet";
 }
 
-<h1 class="page-title">Timesheet</h1>
+<h1 class="page-title"><span class="title-icon"><i class="bi bi-clock-history"></i></span>Timesheet</h1>
 <p class="page-sub">See who's on the clock and review time entries.</p>
 
 @if (TempData["Message"] is string msg)
@@ -14,7 +14,7 @@
 
 <div class="app-card">
     <div class="d-flex justify-content-between align-items-center mb-2">
-        <h5 class="mb-0">Right now</h5>
+        <h5 class="mb-0 card-heading"><span class="card-icon"><i class="bi bi-broadcast"></i></span>Right now</h5>
         <span class="text-muted small">@Model.OnlineCount of @Model.Live.Count on the clock</span>
     </div>
 
@@ -58,7 +58,7 @@
 </div>
 
 <div class="app-card">
-    <h5 class="mb-3">Time entries</h5>
+    <h5 class="mb-3 card-heading"><span class="card-icon"><i class="bi bi-list-ul"></i></span>Time entries</h5>
 
     <div class="date-bar">
         <a class="btn btn-soft btn-sm" asp-action="Index" asp-route-date="@Model.PrevDate">&larr; Previous</a>
@@ -76,7 +76,11 @@
 
     @if (!Model.Entries.Any())
     {
-        <p class="text-muted mb-0">No time entries on this day.</p>
+        <div class="empty-state empty-sm">
+            <img src="~/images/empty-time.svg" alt="" />
+            <h5>No time entries</h5>
+            <p class="text-muted mb-0">Nobody clocked in on this day.</p>
+        </div>
     }
     else
     {

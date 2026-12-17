@@ -5,7 +5,7 @@
 }
 
 <p class="mb-2"><a asp-action="Index" class="back-link">&larr; Back to profile</a></p>
-<h1 class="page-title">Account settings</h1>
+<h1 class="page-title"><span class="title-icon"><i class="bi bi-gear"></i></span>Account settings</h1>
 <p class="page-sub">Signed in as @Model.Email</p>
 
 @if (TempData["Message"] is string msg)
@@ -16,7 +16,7 @@
 <div class="row g-4">
     <div class="col-lg-6">
         <div class="app-card h-100">
-            <h5 class="settings-title">Change password</h5>
+            <h5 class="settings-title card-heading"><span class="card-icon"><i class="bi bi-key"></i></span>Change password</h5>
             <p class="small text-muted">Use at least 8 characters, with upper and lower case letters, a number, and a symbol.</p>
 
             <form asp-action="ChangePassword" method="post">
@@ -52,7 +52,7 @@
 
     <div class="col-lg-6">
         <div class="app-card h-100 danger-zone">
-            <h5 class="settings-title text-danger">Delete account</h5>
+            <h5 class="settings-title text-danger card-heading"><span class="card-icon card-icon-danger"><i class="bi bi-trash"></i></span>Delete account</h5>
 
             @if (Model.OwnerMustWait)
             {

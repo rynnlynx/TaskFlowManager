@@ -4,7 +4,7 @@
     ViewData["Title"] = "Team";
 }
 
-<h1 class="page-title">Your team</h1>
+<h1 class="page-title"><span class="title-icon"><i class="bi bi-people"></i></span>Your team</h1>
 <p class="page-sub">@Model.BusinessName</p>
 
 @if (TempData["Message"] is string msg)
@@ -13,7 +13,7 @@
 }
 
 <div class="app-card">
-    <h5 class="mb-3">Invite code</h5>
+    <h5 class="mb-3 card-heading"><span class="card-icon"><i class="bi bi-key"></i></span>Invite code</h5>
     <p class="text-muted">Share this code with new employees. They enter it on the "I'm joining a team" tab when they register.</p>
     <div class="invite-box">
         <span class="invite-code" id="inviteCode">@Model.InviteCode</span>
@@ -30,7 +30,7 @@
 </div>
 
 <div class="app-card">
-    <h5 class="mb-3">Members (@Model.Members.Count)</h5>
+    <h5 class="mb-3 card-heading"><span class="card-icon"><i class="bi bi-people"></i></span>Members (@Model.Members.Count)</h5>
     <div class="table-responsive">
         <table class="table team-table">
             <thead>
