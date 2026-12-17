@@ -4,10 +4,7 @@
 
 <div class="row g-4 mb-4">
     <div class="col-lg-8">
-        <div class="app-card h-100">
-            <h5>Calendar</h5>
-            <p class="text-muted mb-0">Coming soon: deadlines and meetings.</p>
-        </div>
+        @await Component.InvokeAsync("CalendarCard")
     </div>
     <div class="col-lg-4">
         @await Component.InvokeAsync("ClockCard")
