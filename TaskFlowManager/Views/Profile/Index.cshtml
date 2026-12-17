@@ -25,7 +25,13 @@
 
 <div class="app-card">
     <div class="profile-header">
-        <span class="profile-avatar">@Model.Initial</span>
+        <div class="text-center">
+            @await Component.InvokeAsync("Avatar", new { userId = Model.Id, name = Model.FullName, size = "lg" })
+            @if (Model.IsSelf)
+            {
+                <a asp-action="Edit" class="small d-block mt-1">Change photo</a>
+            }
+        </div>
         <div>
             <h4 class="mb-1">@(string.IsNullOrWhiteSpace(Model.FullName) ? Model.Email : Model.FullName)</h4>
             <span class="role-badge role-@Model.Role.ToLower()">@Model.RoleDisplay</span>

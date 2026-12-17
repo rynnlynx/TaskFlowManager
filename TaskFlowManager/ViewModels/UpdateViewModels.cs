@@ -23,6 +23,7 @@ public class UpdateRowViewModel
     public string? EditedText { get; set; }
     public bool CanEdit { get; set; }
     public bool CanDelete { get; set; }
+    public string AuthorId { get; set; } = string.Empty;
 }
 
 public class AudienceOption

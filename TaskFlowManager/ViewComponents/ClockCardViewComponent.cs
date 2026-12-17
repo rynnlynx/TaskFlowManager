@@ -86,6 +86,7 @@ public class ClockCardViewComponent : ViewComponent
                 vm.Team.Add(new ClockTeamRow
                 {
                     Name = u.FullName,
+                    UserId = u.Id,
                     RoleDisplay = AppRoles.Display(r),
                     Status = entry?.Status ?? "Offline",
                     Since = entry == null ? "" : ManilaTime.ToManila(entry.StartTimeUtc).ToString("h:mm tt")

@@ -27,6 +27,7 @@ public class TaskRowViewModel
     public string AssignedTo { get; set; } = "Unassigned";
     public bool CanManage { get; set; }
     public bool CanChangeStatus { get; set; }
+    public string? AssignedToId { get; set; }
 }
 
 public class AssigneeOption

@@ -98,9 +98,12 @@
                 @foreach (var p in Model.Team)
                 {
                     <div class="who-row">
-                        <div>
-                            <div class="fw-semibold">@p.Name</div>
-                            <div class="small text-muted">@p.RoleDisplay@(p.Since != "" ? " · since " + p.Since : "")</div>
+                        <div class="pfp-row">
+                            @await Component.InvokeAsync("Avatar", new { userId = p.UserId, name = p.Name, size = "md" })
+                            <div>
+                                <div class="fw-semibold">@p.Name</div>
+                                <div class="small text-muted">@p.RoleDisplay@(p.Since != "" ? " · since " + p.Since : "")</div>
+                            </div>
                         </div>
                         <span class="status-pill st-@p.Status.ToLower().Replace(" ", "-")">@p.Status</span>
                     </div>

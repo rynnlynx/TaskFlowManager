@@ -58,6 +58,8 @@ public class ProfileEditViewModel
     public bool HideBirthday { get; set; }
     public bool HidePhone { get; set; }
     public bool HideAddress { get; set; }
+    public string? Id { get; set; }
+    public bool HasPicture { get; set; }
 }
 
 public class WorkEditViewModel

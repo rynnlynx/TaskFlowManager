@@ -102,6 +102,7 @@ public class TimesheetController : Controller
             {
                 Name = u.FullName,
                 Role = r,
+                UserId = u.Id,
                 RoleDisplay = AppRoles.Display(r),
                 Status = open?.Status ?? "Offline",
                 Since = open == null ? "" : ManilaTime.ToManila(open.StartTimeUtc).ToString("h:mm tt"),
@@ -122,6 +123,7 @@ public class TimesheetController : Controller
                 Id = e.Id,
                 Name = person.FullName,
                 Role = r,
+                UserId = e.UserId,
                 RoleDisplay = AppRoles.Display(r),
                 Status = e.Status,
                 StartText = ManilaTime.ToManila(e.StartTimeUtc).ToString("h:mm tt"),

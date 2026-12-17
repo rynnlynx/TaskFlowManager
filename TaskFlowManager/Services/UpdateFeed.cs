@@ -49,6 +49,7 @@ public static class UpdateFeed
                 Body = a.Body,
                 Preview = a.Body.Length > 140 ? a.Body[..140].TrimEnd() + "..." : a.Body,
                 AuthorName = a.Author!.FullName,
+                AuthorId = a.AuthorId,
                 AuthorRole = authorRole,
                 AuthorRoleDisplay = AppRoles.Display(authorRole),
                 AudienceText = AppRoles.AudienceLabel(a.AudienceRank),

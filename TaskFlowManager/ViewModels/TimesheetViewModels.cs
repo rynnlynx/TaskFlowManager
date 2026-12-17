@@ -24,6 +24,7 @@ public class LiveStatusRow
     public string Status { get; set; } = "Offline";
     public string Since { get; set; } = string.Empty;
     public string WorkedText { get; set; } = "0h 0m";
+    public string UserId { get; set; } = string.Empty;
 }
 
 public class TimesheetEntryRow
@@ -38,6 +39,7 @@ public class TimesheetEntryRow
     public string DurationText { get; set; } = string.Empty;
     public string? EditedText { get; set; }
     public bool CanEdit { get; set; }
+    public string UserId { get; set; } = string.Empty;
 }
 
 public class EditTimeEntryViewModel

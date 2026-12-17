@@ -16,4 +16,5 @@ public class ApplicationUser : IdentityUser
     public bool HideBirthday { get; set; }
     public bool HidePhone { get; set; }
     public bool HideAddress { get; set; }
+    public string? ProfilePicture { get; set; }   // random file name, or null
 }

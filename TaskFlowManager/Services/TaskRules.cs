@@ -47,7 +47,8 @@ public static class TaskRules
             Status = t.Status,
             AssignedTo = t.AssignedTo?.FullName ?? "Unassigned",
             CanManage = manage,
-            CanChangeStatus = manage || t.AssignedToId == myId
+            CanChangeStatus = manage || t.AssignedToId == myId,
+            AssignedToId = t.AssignedToId,
         };
     }
 

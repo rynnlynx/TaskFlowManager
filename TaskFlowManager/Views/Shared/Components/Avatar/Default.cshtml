@@ -1,0 +1,12 @@
+﻿@model TaskFlowManager.ViewModels.AvatarViewModel
+
+<span class="pfp pfp-@Model.Size" aria-hidden="true">
+    @if (Model.File != null)
+    {
+        <img src="@Url.Action("Photo", "Profile", new { id = Model.UserId, v = Model.File })" alt="" loading="lazy" />
+    }
+    else
+    {
+        @Model.Initial
+    }
+</span>
