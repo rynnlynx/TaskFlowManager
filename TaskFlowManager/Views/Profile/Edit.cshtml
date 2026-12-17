@@ -1,0 +1,66 @@
+﻿@using TaskFlowManager.ViewModels
+@model ProfileEditViewModel
+@{
+    ViewData["Title"] = "Edit profile";
+}
+
+<p class="mb-2"><a asp-action="Index" class="back-link">&larr; Back to profile</a></p>
+<h1 class="page-title">Edit profile</h1>
+<p class="page-sub">Fields marked private are visible only to you.</p>
+
+<div class="app-card" style="max-width:640px;">
+    <form asp-action="Edit" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+        <div class="mb-3">
+            <label asp-for="FullName" class="form-label fw-semibold"></label>
+            <input asp-for="FullName" class="form-control" maxlength="100" />
+            <span asp-validation-for="FullName" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Email</label>
+            <input class="form-control" value="@Model.Email" disabled />
+            <div class="form-text">To change your email or password, use Account settings.</div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Birthday" class="form-label fw-semibold"></label>
+            <input asp-for="Birthday" type="date" value="@(Model.Birthday?.ToString("yyyy-MM-dd"))" class="form-control" />
+            <span asp-validation-for="Birthday" class="text-danger"></span>
+            <div class="form-check mt-1">
+                <input asp-for="HideBirthday" class="form-check-input" />
+                <label asp-for="HideBirthday" class="form-check-label">Keep birthday and age private</label>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="PhoneNumber" class="form-label fw-semibold"></label>
+            <input asp-for="PhoneNumber" class="form-control" maxlength="30" />
+            <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+            <div class="form-check mt-1">
+                <input asp-for="HidePhone" class="form-check-input" />
+                <label asp-for="HidePhone" class="form-check-label">Keep phone number private</label>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="Address" class="form-label fw-semibold"></label>
+            <textarea asp-for="Address" class="form-control" rows="2" maxlength="250"></textarea>
+            <span asp-validation-for="Address" class="text-danger"></span>
+            <div class="form-check mt-1">
+                <input asp-for="HideAddress" class="form-check-input" />
+                <label asp-for="HideAddress" class="form-check-label">Keep address private</label>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-brand">Save changes</button>
+            <a class="btn btn-soft" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

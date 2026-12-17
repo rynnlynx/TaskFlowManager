@@ -1017,3 +1017,44 @@ body {
     .calendar-day-cell { min-height: 68px; }
     .calendar-agenda-row { grid-template-columns: 1fr; gap: 4px; }
 }
+
+/* ---------- Profile additions ---------- */
+.profile-section-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.emp-pill {
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 700;
+    margin-left: 8px;
+}
+
+.emp-active {
+    background: var(--g1);
+    color: var(--ink);
+}
+
+.emp-on-leave {
+    background: #FCE9B8;
+    color: #6B4E0A;
+}
+
+.emp-inactive {
+    background: #E8ECE8;
+    color: var(--muted);
+}
+
+.chip-private {
+    margin-left: 8px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--g5);
+    border: 1px solid var(--g3);
+    color: var(--muted);
+    font-size: .7rem;
+    font-weight: 700;
+}

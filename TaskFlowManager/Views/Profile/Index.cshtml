@@ -1,11 +1,27 @@
 @using TaskFlowManager.ViewModels
 @model ProfileViewModel
 @{
-    ViewData["Title"] = "Profile";
+    ViewData["Title"] = Model.IsSelf ? "Profile" : Model.FullName;
+    var sections = new[]
+    {
+        (Title: "Contact", Rows: Model.ContactRows),
+        (Title: "Personal", Rows: Model.PersonalRows),
+        (Title: "Work", Rows: Model.WorkRows)
+    };
 }
 
-<h1 class="page-title">Your profile</h1>
-<p class="page-sub">Your personal information</p>
+@if (!Model.IsSelf && Model.CanSeeTeam)
+{
+    <p class="mb-2"><a asp-controller="Team" asp-action="Index" class="back-link">&larr; Back to team</a></p>
+}
+
+<h1 class="page-title">@(Model.IsSelf ? "Your profile" : Model.FullName)</h1>
+<p class="page-sub">@(Model.IsSelf ? "Your personal information" : "Team member profile")</p>
+
+@if (TempData["Message"] is string msg)
+{
+    <div class="alert alert-success" role="alert">@msg</div>
+}
 
 <div class="app-card">
     <div class="profile-header">
@@ -17,65 +33,53 @@
             {
                 <span class="profile-business">@Model.BusinessName</span>
             }
+            <span class="emp-pill emp-@Model.EmploymentStatus.ToLower().Replace(" ", "-")">@Model.EmploymentStatus</span>
         </div>
     </div>
 
-    <dl class="profile-fields">
-        <div class="profile-field">
-            <dt>Full name</dt>
-            <dd>
-                @if (string.IsNullOrWhiteSpace(Model.FullName))
-                {
-                    <span class="text-muted">Not set</span>
-                }
-                else
-                {
-                    @Model.FullName
-                }
-            </dd>
-        </div>
-        <div class="profile-field">
-            <dt>Email</dt>
-            <dd>@Model.Email</dd>
-        </div>
-        <div class="profile-field">
-            <dt>Username</dt>
-            <dd>@Model.UserName</dd>
-        </div>
-        <div class="profile-field">
-            <dt>Phone number</dt>
-            <dd>
-                @if (string.IsNullOrWhiteSpace(Model.PhoneNumber))
-                {
-                    <span class="text-muted">Not set</span>
-                }
-                else
-                {
-                    @Model.PhoneNumber
-                }
-            </dd>
-        </div>
-        <div class="profile-field">
-            <dt>Role</dt>
-            <dd>@Model.RoleDisplay</dd>
-        </div>
-        <div class="profile-field">
-            <dt>Business</dt>
-            <dd>
-                @if (string.IsNullOrEmpty(Model.BusinessName))
-                {
-                    <span class="text-muted">Not set</span>
-                }
-                else
-                {
-                    @Model.BusinessName
-                }
-            </dd>
-        </div>
-    </dl>
-
-    <div class="d-flex flex-wrap gap-2 mt-4">
-        <a class="btn btn-brand btn-sm" asp-area="Identity" asp-page="/Account/Manage/Index">Account settings</a>
-        <a class="btn btn-soft btn-sm" asp-area="Identity" asp-page="/Account/Manage/ChangePassword">Change password</a>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+        @if (Model.IsSelf)
+        {
+            <a class="btn btn-brand btn-sm" asp-action="Edit">Edit profile</a>
+            <a class="btn btn-soft btn-sm" asp-area="Identity" asp-page="/Account/Manage/Index">Account settings</a>
+            <a class="btn btn-soft btn-sm" asp-area="Identity" asp-page="/Account/Manage/ChangePassword">Change password</a>
+        }
+        else if (Model.CanEditWork)
+        {
+            <a class="btn btn-brand btn-sm" asp-action="EditWork" asp-route-id="@Model.Id">Edit work details</a>
+        }
     </div>
 </div>
+
+@foreach (var s in sections)
+{
+    <div class="app-card">
+        <h5 class="profile-section-title">@s.Title</h5>
+        <dl class="profile-fields">
+            @foreach (var r in s.Rows)
+            {
+                <div class="profile-field">
+                    <dt>@r.Label</dt>
+                    <dd>
+                        @if (r.Hidden)
+                        {
+                            <span class="text-muted fst-italic">Private</span>
+                        }
+                        else if (string.IsNullOrWhiteSpace(r.Text))
+                        {
+                            <span class="text-muted">Not set</span>
+                        }
+                        else
+                        {
+                            @r.Text
+                        }
+                        @if (r.OnlyYou)
+                        {
+                            <span class="chip-private">Only you</span>
+                        }
+                    </dd>
+                </div>
+            }
+        </dl>
+    </div>
+}

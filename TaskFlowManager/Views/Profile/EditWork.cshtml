@@ -1,0 +1,51 @@
+﻿@using TaskFlowManager.ViewModels
+@model WorkEditViewModel
+@{
+    ViewData["Title"] = "Edit work details";
+}
+
+<p class="mb-2"><a asp-action="Index" asp-route-id="@Model.Id" class="back-link">&larr; Back to profile</a></p>
+<h1 class="page-title">Edit work details</h1>
+<p class="page-sub">@Model.PersonName</p>
+
+<div class="app-card" style="max-width:640px;">
+    <form asp-action="EditWork" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+        <div class="mb-3">
+            <label asp-for="EmploymentStatus" class="form-label fw-semibold"></label>
+            <select asp-for="EmploymentStatus" class="form-select" asp-items="@(new SelectList(Model.Statuses))"></select>
+            <span asp-validation-for="EmploymentStatus" class="text-danger"></span>
+        </div>
+
+        @if (Model.ShowSalary)
+        {
+            <div class="mb-3">
+                <label asp-for="Salary" class="form-label fw-semibold"></label>
+                <div class="input-group">
+                    <span class="input-group-text">₱</span>
+                    <input asp-for="Salary" type="number" step="0.01" min="0" class="form-control" />
+                </div>
+                <span asp-validation-for="Salary" class="text-danger"></span>
+                <div class="form-text">Only this person, the Owner, and Co-Owners can see the salary.</div>
+            </div>
+        }
+
+        <div class="mb-4">
+            <label asp-for="DateJoined" class="form-label fw-semibold"></label>
+            <input asp-for="DateJoined" type="date" value="@Model.DateJoined.ToString("yyyy-MM-dd")" class="form-control" />
+            <span asp-validation-for="DateJoined" class="text-danger"></span>
+            <div class="form-text">Tenure is calculated from this date.</div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-brand">Save changes</button>
+            <a class="btn btn-soft" asp-action="Index" asp-route-id="@Model.Id">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
